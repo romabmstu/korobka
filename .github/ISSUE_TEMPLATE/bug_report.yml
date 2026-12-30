@@ -1,0 +1,24 @@
+name: Bug report
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected and what happened instead. Please do not attach archives with private files.
+    validations:
+      required: true
+  - type: input
+    id: archive
+    attributes:
+      label: Archive
+      description: Its format and where it was created, if you know.
+      placeholder: ZIP made in WinRAR on Windows 10
+  - type: input
+    id: version
+    attributes:
+      label: Korobka and macOS versions
+      placeholder: Korobka 0.1.0, macOS 26.1
+    validations:
+      required: true

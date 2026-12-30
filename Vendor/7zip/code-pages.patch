@@ -1,0 +1,75 @@
+diff --git a/CPP/Common/StringConvert.cpp b/CPP/Common/StringConvert.cpp
+index 79ff9e0..1a17e5d 100644
+--- a/CPP/Common/StringConvert.cpp
++++ b/CPP/Common/StringConvert.cpp
+@@ -7,6 +7,7 @@
+ #ifndef _WIN32
+ // #include <stdio.h>
+ #include <stdlib.h>
++#include <iconv.h>
+ #endif
+ 
+ #if !defined(_WIN32) || defined(ENV_HAVE_LOCALE)
+@@ -257,6 +258,52 @@ static void MultiByteToUnicodeString2_Native(UString &dest, const AString &src)
+ }
+ */
+ 
++/* Korobka patch: honour an explicit code page (-mcp=866) outside Windows.
++   Names in ZIP archives made on Windows are often stored in the OEM code page.
++   The original code treats them as broken UTF-8 on Linux and macOS. */
++static const char *CodePage_To_IconvName(UINT codePage)
++{
++  switch (codePage)
++  {
++    case   437: return "CP437";
++    case   850: return "CP850";
++    case   852: return "CP852";
++    case   866: return "CP866";
++    case   932: return "CP932";
++    case   936: return "CP936";
++    case   949: return "CP949";
++    case   950: return "CP950";
++    case  1250: return "CP1250";
++    case  1251: return "CP1251";
++    case  1252: return "CP1252";
++    case 20866: return "KOI8-R";
++    default: return NULL;
++  }
++}
++
++static bool Decode_With_CodePage(UString &dest, const AString &src, UINT codePage)
++{
++  const char * const name = CodePage_To_IconvName(codePage);
++  if (!name)
++    return false;
++  const iconv_t cd = iconv_open("UTF-8", name);
++  if (cd == (iconv_t)-1)
++    return false;
++  const size_t limit = (size_t)src.Len() * 4 + 4;
++  AString utf8;
++  char *out = utf8.GetBuf((unsigned)limit);
++  char *in = const_cast<char *>(src.Ptr());
++  size_t inLeft = src.Len();
++  size_t outLeft = limit;
++  const size_t res = iconv(cd, &in, &inLeft, &out, &outLeft);
++  iconv_close(cd);
++  const bool ok = (res != (size_t)-1 && inLeft == 0);
++  utf8.ReleaseBuf_SetEnd(ok ? (unsigned)(limit - outLeft) : 0);
++  if (!ok)
++    return false;
++  return ConvertUTF8ToUnicode(utf8, dest);
++}
++
+ bool g_ForceToUTF8 = true; // false;
+ 
+ void MultiByteToUnicodeString2(UString &dest, const AString &src, UINT codePage)
+@@ -265,6 +312,9 @@ void MultiByteToUnicodeString2(UString &dest, const AString &src, UINT codePage)
+   if (src.IsEmpty())
+     return;
+ 
++  if (Decode_With_CodePage(dest, src, codePage))
++    return;
++
+   if (codePage == CP_UTF8 || g_ForceToUTF8)
+   {
+ #if 1

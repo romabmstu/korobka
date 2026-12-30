@@ -1,0 +1,73 @@
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  release:
+    runs-on: macos-26
+    timeout-minutes: 40
+    defaults:
+      run:
+        # Explicit bash turns on pipefail.
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      # Always from source here: a release must not depend on a cache.
+      - name: Build 7-Zip
+        run: scripts/build-engine.sh
+
+      - name: Test
+        run: swift test --package-path Packages/KorobkaKit
+
+      - name: Build
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -project Korobka.xcodeproj -scheme Korobka -configuration Release \
+            -derivedDataPath build -destination 'generic/platform=macOS' \
+            MARKETING_VERSION="${GITHUB_REF_NAME#v}" CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" \
+            -quiet build
+
+      - name: Package
+        run: scripts/package.sh build/Build/Products/Release/Korobka.app out
+
+      - name: Attest build provenance
+        uses: actions/attest-build-provenance@8beda2b7ed98355c0e97c0a63bec38ae472e66c4 # v4
+        with:
+          subject-path: out/Korobka.dmg
+
+      - name: Release notes
+        run: |
+          version="${GITHUB_REF_NAME#v}"
+          awk -v v="$version" '
+            /^## \[/ { if (found) exit; if (index($0, "[" v "]")) { found = 1; next } }
+            found { print }
+          ' CHANGELOG.md > notes.md
+          cat >> notes.md <<'NOTES'
+
+          ### Install
+
+          Open `Korobka.dmg` and drag Korobka to Applications. Korobka is not notarized by Apple, so macOS blocks the first launch. Run this once in Terminal:
+
+          ```sh
+          xattr -dr com.apple.quarantine /Applications/Korobka.app
+          ```
+          NOTES
+
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" out/Korobka.dmg out/Korobka.dmg.sha256 \
+            --title "Korobka ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

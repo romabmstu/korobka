@@ -1,0 +1,34 @@
+# Security
+
+## Reporting a vulnerability
+
+Please do not open a public issue. Use [private vulnerability reporting](https://github.com/romabmstu/korobka/security/advisories/new) instead. Only the latest release is supported.
+
+## Design
+
+An archive from the Internet is untrusted input, and a password is a secret. Korobka follows a few rules.
+
+**Archives cannot write outside their folder.** Everything is unpacked into a new private folder first and moved into place only when it is complete. 7-Zip strips `..` and absolute paths; Korobka then removes symbolic links that lead outside. Existing files are never overwritten.
+
+**Downloaded stays downloaded.** macOS marks files from the Internet so that Gatekeeper checks apps and scripts before they run. Korobka copies the mark from the archive to everything unpacked from it.
+
+**Passwords stay off the command line.** Any process can read another's arguments, so 7-Zip and rar receive the password through standard input. Korobka does not store passwords. A copied password is marked as concealed, and clipboard managers that follow the convention do not keep it.
+
+**No shell.** Tools are started by absolute path with a list of arguments. File names are taken literally and never treated as patterns or options.
+
+**Parsing in a separate process.** Archives are parsed by 7-Zip outside the app. The one exception is the ZIP table of contents, which Korobka reads in Swift with every offset checked; tests feed it truncated and corrupted files.
+
+**Pinned engine.** 7-Zip is built from its official source at a fixed commit with one [small patch](Vendor/7zip). There are no package-manager dependencies. GitHub Actions are pinned to commit SHAs. Releases carry a SHA-256 checksum and a build provenance attestation.
+
+**No network.** Korobka makes no network requests.
+
+## What to know about ZIP passwords
+
+- *7-Zip or WinRAR* uses AES-256. Its strength is the strength of your password.
+- *Windows Explorer* uses the original ZIP cipher, the only one Explorer supports. It is broken: with a known file inside, the contents can be recovered without the password. Use it against curiosity, not against an attacker.
+- ZIP never hides file names. 7Z can.
+
+## Known limitations
+
+- Releases are signed ad hoc and are not notarized by Apple. Verify the attestation or build from source.
+- Korobka is not sandboxed: it saves results next to the original files.

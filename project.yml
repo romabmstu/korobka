@@ -1,0 +1,59 @@
+name: Korobka
+
+options:
+  bundleIdPrefix: io.github.romabmstu
+  deploymentTarget:
+    macOS: "14.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  groupSortPosition: top
+
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+
+packages:
+  KorobkaKit:
+    path: Packages/KorobkaKit
+
+targets:
+  Korobka:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+      - path: App/Info.plist
+        buildPhase: none
+      # The engine is a separate program next to Korobka's own executable.
+      - path: Vendor/7zip/bin/7zz
+        buildPhase:
+          copyFiles:
+            destination: executables
+        attributes: [CodeSignOnCopy]
+      - path: Vendor/7zip/licenses
+        type: folder
+        buildPhase: resources
+    dependencies:
+      - package: KorobkaKit
+        product: KorobkaCore
+      - package: KorobkaKit
+        product: KorobkaEngine
+    settings:
+      base:
+        PRODUCT_NAME: Korobka
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.romabmstu.Korobka
+        INFOPLIST_FILE: App/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        GENERATE_INFOPLIST_FILE: NO
+
+schemes:
+  Korobka:
+    build:
+      targets:
+        Korobka: all
+    run:
+      config: Debug
+    archive:
+      config: Release
