@@ -4,6 +4,7 @@
 xcuserdata/
 DerivedData/
 build/
+report/
 *.xcresult
 
 # Swift Package Manager
