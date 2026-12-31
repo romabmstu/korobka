@@ -138,6 +138,9 @@ public enum ArchiveError: Error, Sendable, Equatable {
     case noSpace
     case unsupportedMethod
     case cannotWrite(String)
+    case cannotRead(String)
+    /// The file was edited or removed while it was being packed.
+    case fileChanged(String)
     case nothingToPack
     case duplicateNames(String)
     case failed(String)

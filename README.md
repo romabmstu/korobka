@@ -27,9 +27,9 @@ Korobka writes names the way Windows expects, leaves the service files out and r
 
 ## What it does
 
-**Packs.** Drop files, choose ZIP, 7Z or TAR.GZ, press Pack. Before you do, Korobka shows which names will change and what will be left out. It then reads the archive back to make sure it is intact.
+**Packs.** Drop files, choose ZIP, 7Z, RAR or TAR.GZ, press Pack. Before you do, Korobka shows which names will change and what will be left out. It then reads the archive back to make sure it is intact.
 
-**Protects.** Type a password or create a strong one. For ZIP, say what the archive will be opened with: 7-Zip or WinRAR (AES-256) or plain Windows Explorer (weak, but nothing to install). 7Z can hide file names too.
+**Protects.** Type a password or create a strong one. For ZIP, say what the archive will be opened with: 7-Zip or WinRAR (AES-256) or plain Windows Explorer (weak, but nothing to install). 7Z and RAR can hide file names too.
 
 **Opens.** ZIP, RAR, 7Z, TAR, GZ, XZ, BZ2, ZST, ISO, CAB and more, including encrypted and split archives. Look inside, open one file or unpack only what you need. Russian names in old Windows archives are recognized automatically.
 
@@ -39,7 +39,9 @@ Korobka writes names the way Windows expects, leaves the service files out and r
 
 ## About RAR
 
-Korobka opens RAR archives. Creating them is a different matter: the format is proprietary, and only RARLAB's own tool may do it. If you install [rar](https://www.rarlab.com/download.htm), Korobka finds it and offers RAR next to the other formats.
+Korobka creates RAR archives by itself, with AES-256 passwords, hidden file names and volumes. It stores files without compressing them, because RAR's compression method is proprietary. Photos, videos, PDF and Office files are compressed already and hardly lose anything; for the rest, 7Z is smaller.
+
+The container is written after the [format description](https://www.rarlab.com/technote.htm) RARLAB publishes, without code from RAR or UnRAR. Archives open in WinRAR 5.0 and later and in 7-Zip. If you have RARLAB's own [rar](https://www.rarlab.com/download.htm) tool, Korobka finds it and uses it to compress.
 
 ## Install
 

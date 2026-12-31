@@ -87,6 +87,8 @@ extension ArchiveError {
         case .noSpace: String(localized: "Not enough disk space")
         case .unsupportedMethod: String(localized: "This kind of archive is not supported")
         case .cannotWrite: String(localized: "Cannot write to this folder")
+        case .cannotRead: String(localized: "Cannot read a file")
+        case .fileChanged: String(localized: "A file changed while it was being packed")
         case .nothingToPack: String(localized: "There is nothing inside")
         case .duplicateNames: String(localized: "Two files have the same name")
         case .failed: String(localized: "Something went wrong")
@@ -121,6 +123,12 @@ extension ArchiveError {
                 localized:
                     "Choose another folder or allow access in System Settings › Privacy & Security › Files and Folders. Folder: \(path)"
             )
+        case .cannotRead(let path):
+            String(
+                localized:
+                    "Allow access in System Settings › Privacy & Security › Files and Folders. File: \(path)")
+        case .fileChanged(let path):
+            String(localized: "Close the program that uses it and pack again. File: \(path)")
         case .nothingToPack:
             String(localized: "No files were found.")
         case .duplicateNames(let name):

@@ -487,6 +487,16 @@
         }
       }
     },
+    "A file changed while it was being packed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Файл изменился во время упаковки"
+          }
+        }
+      }
+    },
     "A part of Korobka is missing": {
       "localizations": {
         "ru": {
@@ -547,6 +557,16 @@
         }
       }
     },
+    "Allow access in System Settings › Privacy & Security › Files and Folders. File: %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разрешите доступ в Системных настройках: «Конфиденциальность и безопасность» › «Файлы и папки». Файл: %@"
+          }
+        }
+      }
+    },
     "Archive": {
       "localizations": {
         "ru": {
@@ -587,12 +607,32 @@
         }
       }
     },
+    "Back": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назад"
+          }
+        }
+      }
+    },
     "Cancel": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Отмена"
+          }
+        }
+      }
+    },
+    "Cannot read a file": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось прочитать файл"
           }
         }
       }
@@ -727,12 +767,32 @@
         }
       }
     },
+    "Close Archive": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закрыть архив"
+          }
+        }
+      }
+    },
     "Close Window": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Закрыть окно"
+          }
+        }
+      }
+    },
+    "Close the program that uses it and pack again. File: %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закройте программу, которая с ним работает, и упакуйте ещё раз. Файл: %@"
           }
         }
       }
@@ -937,6 +997,16 @@
         }
       }
     },
+    "File names will be hidden too.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имена файлов тоже будут скрыты."
+          }
+        }
+      }
+    },
     "File names will be readable on Windows": {
       "localizations": {
         "ru": {
@@ -1137,22 +1207,22 @@
         }
       }
     },
+    "Korobka creates RAR archives without compression. To compress them, install the rar tool from rarlab.com: Korobka will find it.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korobka создаёт архивы RAR без сжатия. Чтобы сжимать их, установите утилиту rar с сайта rarlab.com: Korobka найдёт её сама."
+          }
+        }
+      }
+    },
     "Korobka on GitHub": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Korobka на GitHub"
-          }
-        }
-      }
-    },
-    "Korobka opens RAR archives. Only RARLAB’s own tool may create them: install rar from rarlab.com and RAR will appear among the formats.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Архивы RAR Korobka открывает сама. Создавать их может только утилита от RARLAB: установите rar с сайта rarlab.com, и RAR появится среди форматов."
           }
         }
       }
@@ -1527,6 +1597,16 @@
         }
       }
     },
+    "RAR keeps files uncompressed. For a smaller archive, choose 7Z.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "RAR сохраняет файлы без сжатия. Если важен размер, выберите 7Z."
+          }
+        }
+      }
+    },
     "Redo": {
       "localizations": {
         "ru": {
@@ -1807,22 +1887,32 @@
         }
       }
     },
-    "The rar tool is installed. You can create RAR archives.": {
+    "The rar tool is installed. RAR archives will be compressed.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Утилита rar установлена. Можно создавать архивы RAR."
+            "value": "Утилита rar установлена, архивы RAR будут сжиматься."
           }
         }
       }
     },
-    "The recipient needs all the parts. ZIP and 7Z parts open in 7-Zip.": {
+    "The recipient needs all the parts and 7-Zip.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Получателю понадобятся все части. Части ZIP и 7Z открывает 7-Zip."
+            "value": "Получателю понадобятся все части и 7-Zip."
+          }
+        }
+      }
+    },
+    "The recipient needs all the parts and WinRAR or 7-Zip.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получателю понадобятся все части и WinRAR или 7-Zip."
           }
         }
       }

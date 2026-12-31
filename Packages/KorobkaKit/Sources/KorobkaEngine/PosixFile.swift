@@ -14,6 +14,8 @@ enum PosixFile {
         let kind: Kind
         let size: Int64
         let modified: Date
+        /// File type and permissions, as in `st_mode`.
+        let mode: UInt32
         let identity: Identity
     }
 
@@ -41,6 +43,7 @@ enum PosixFile {
             kind: kind,
             size: Int64(value.st_size),
             modified: Date(timeIntervalSince1970: Double(time.tv_sec) + Double(time.tv_nsec) / 1e9),
+            mode: UInt32(value.st_mode),
             identity: Identity(device: UInt64(truncatingIfNeeded: value.st_dev), inode: UInt64(value.st_ino))
         )
     }
@@ -63,6 +66,10 @@ enum PosixFile {
 
     static func exists(_ path: String) -> Bool {
         info(path, followingLinks: false) != nil
+    }
+
+    static func isReadable(_ path: String) -> Bool {
+        access(path, R_OK) == 0
     }
 
     static func makeDirectory(_ path: String) throws(ArchiveError) {

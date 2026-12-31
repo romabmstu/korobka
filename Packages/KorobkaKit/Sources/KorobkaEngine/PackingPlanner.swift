@@ -47,6 +47,11 @@ public struct PackingPlanner {
             info = target
         }
         if info.kind == .other { return }  // sockets, pipes, devices
+        // One locked file must not spoil the whole archive.
+        if info.kind == .file, !PosixFile.isReadable(path) {
+            plan.unreadable.append(path)
+            return
+        }
 
         let archiveName = uniqueName(for: name, under: parent, taken: &taken)
         let archivePath = parent.isEmpty ? archiveName : parent + "/" + archiveName

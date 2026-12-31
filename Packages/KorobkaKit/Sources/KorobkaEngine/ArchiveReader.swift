@@ -100,9 +100,12 @@ public enum ArchiveNaming {
         } else if let part = name.range(of: #"(?<=\.)[rz]\d{2}$"#, options: [.regularExpression, .caseInsensitive]) {
             candidate = name.replacingCharacters(in: part, with: name[part].lowercased().hasPrefix("r") ? "rar" : "zip")
         }
-        guard let candidate else { return url }
-        let first = folder.appendingPathComponent(candidate)
-        return PosixFile.exists(first.path) ? first : url
+        // "part10" may belong to "part01" or to "part1".
+        let unpadded = name.replacingOccurrences(
+            of: #"\.part\d+\.rar$"#, with: ".part1.rar", options: [.regularExpression, .caseInsensitive])
+        return [candidate, unpadded].compactMap { $0 }
+            .map { folder.appendingPathComponent($0) }
+            .first { PosixFile.exists($0.path) } ?? url
     }
 
     static func isCompressedTar(_ url: URL, listing: ListingParser.Listing) -> Bool {

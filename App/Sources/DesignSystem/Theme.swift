@@ -43,11 +43,16 @@ struct Card<Content: View>: View {
 struct MainButton: View {
     let title: LocalizedStringKey
     var systemImage: String?
+    /// Whether Return presses the button.
+    var isDefault = true
     let action: () -> Void
 
-    init(_ title: LocalizedStringKey, systemImage: String? = nil, action: @escaping () -> Void) {
+    init(
+        _ title: LocalizedStringKey, systemImage: String? = nil, isDefault: Bool = true, action: @escaping () -> Void
+    ) {
         self.title = title
         self.systemImage = systemImage
+        self.isDefault = isDefault
         self.action = action
     }
 
@@ -69,7 +74,7 @@ struct MainButton: View {
             .padding(.horizontal, 10)
         }
         .controlSize(.large)
-        .keyboardShortcut(.defaultAction)
+        .keyboardShortcut(isDefault ? .defaultAction : nil)
     }
 }
 

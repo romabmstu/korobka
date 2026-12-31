@@ -18,6 +18,8 @@ An archive from the Internet is untrusted input, and a password is a secret. Kor
 
 **Parsing in a separate process.** Archives are parsed by 7-Zip outside the app. The one exception is the ZIP table of contents, which Korobka reads in Swift with every offset checked; tests feed it truncated and corrupted files.
 
+**RAR encryption.** Korobka writes RAR 5.0 itself and uses Apple's CommonCrypto: AES-256 in CBC mode, a key made by PBKDF2 with HMAC-SHA256 and 32768 rounds, a random salt per archive and a random initialization vector per file and header.
+
 **Pinned engine.** 7-Zip is built from its official source at a fixed commit with one [small patch](Vendor/7zip). There are no package-manager dependencies. GitHub Actions are pinned to commit SHAs. Releases carry a SHA-256 checksum and a build provenance attestation.
 
 **No network.** Korobka makes no network requests.
@@ -26,7 +28,7 @@ An archive from the Internet is untrusted input, and a password is a secret. Kor
 
 - *7-Zip or WinRAR* uses AES-256. Its strength is the strength of your password.
 - *Windows Explorer* uses the original ZIP cipher, the only one Explorer supports. It is broken: with a known file inside, the contents can be recovered without the password. Use it against curiosity, not against an attacker.
-- ZIP never hides file names. 7Z can.
+- ZIP never hides file names. 7Z can, and RAR archives made by Korobka always do.
 
 ## Known limitations
 

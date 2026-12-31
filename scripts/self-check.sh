@@ -1,0 +1,22 @@
+#!/bin/bash
+# Build phase. On CI it starts the freshly built Debug app, which walks through
+# its screens with sample files and saves pictures and a log to shots/.
+# Does nothing on a developer's Mac and in Release builds.
+set -uo pipefail
+
+[[ "${CI:-}" == true && "${CONFIGURATION:-}" == Debug ]] || exit 0
+
+shots="$SRCROOT/shots"
+mkdir -p "$shots"
+KOROBKA_SNAPSHOTS="$shots" "$BUILT_PRODUCTS_DIR/$EXECUTABLE_PATH" \
+  -AppleLanguages '(ru)' -AppleLocale ru_RU >"$shots/launch.log" 2>&1 &
+app=$!
+(sleep 180 && kill -9 "$app" 2>/dev/null) &
+guard=$!
+if wait "$app"; then
+  echo "Self-check passed"
+else
+  echo "warning: self-check failed: $(tail -n 1 "$shots/log.txt" 2>/dev/null)"
+fi
+kill "$guard" 2>/dev/null
+exit 0

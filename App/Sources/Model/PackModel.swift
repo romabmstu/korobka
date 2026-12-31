@@ -16,6 +16,8 @@ final class PackModel {
     }
     var usesPassword = false
     var password = ""
+    /// RARLAB's own tool is installed; without it RAR archives only store files.
+    let compressesRar: Bool
 
     /// `nil` while the files are being looked through.
     private(set) var plan: PackingPlan?
@@ -23,9 +25,10 @@ final class PackModel {
     /// Stops following the files once the name was typed by hand.
     @ObservationIgnored private var suggestedName: String
 
-    init(sources: [URL], options: PackingOptions) {
+    init(sources: [URL], options: PackingOptions, compressesRar: Bool = false) {
         self.sources = Self.unique(sources)
         self.options = options
+        self.compressesRar = compressesRar
         let suggestion = Self.suggestedName(for: sources)
         name = suggestion
         suggestedName = suggestion
@@ -39,6 +42,9 @@ final class PackModel {
         options.password = usesPassword ? password : nil
         return options
     }
+
+    /// Files go into the archive as they are, whatever the compression setting says.
+    var storesOnly: Bool { options.format == .rar && !compressesRar }
 
     var isMacOnly: Bool {
         get { options.audience == .macOnly }

@@ -41,19 +41,21 @@ public struct Packer: Sendable {
         let output = try WorkFolder(besideResultIn: folder)
         defer { output.remove() }
 
-        // For Windows the engine sees a staged tree; for Mac, the files themselves.
-        let stage = options.audience == .everyone ? try Stage(plan) : nil
-        defer { stage?.folder.remove() }
-        let inputs: [String]
-        if stage == nil {
-            inputs = sources.map { $0.path.trimmingSuffix("/") }
-            try rejectDuplicates(sources)
+        if options.audience == .macOnly { try rejectDuplicates(sources) }
+        if options.format == .rar, toolbox.rar == nil {
+            try await BlockingWork.run { work in
+                try RarWriter.write(plan.items, into: output.path, options: options, work: work) {
+                    progress(.packing, $0)
+                }
+            }
         } else {
-            inputs = ["."]
+            // For Windows the engine sees a staged tree; for Mac, the files themselves.
+            let stage = options.audience == .everyone ? try Stage(plan) : nil
+            defer { stage?.folder.remove() }
+            let inputs = stage == nil ? sources.map { $0.path.trimmingSuffix("/") } : ["."]
+            let work = output.path + "/archive." + options.format.fileExtension
+            try await create(work, inputs: inputs, in: stage?.folder.path, options: options) { progress(.packing, $0) }
         }
-
-        let work = output.path + "/archive." + options.format.fileExtension
-        try await create(work, inputs: inputs, in: stage?.folder.path, options: options) { progress(.packing, $0) }
 
         let parts = try partNames(in: output.path)
         guard let first = parts.first else { throw ArchiveError.failed("No archive was created") }
@@ -137,7 +139,10 @@ public struct Packer: Sendable {
     private func place(_ parts: [String], from work: String, named name: String, into folder: String) throws -> [URL] {
         var suffixes = parts.map { String($0.dropFirst("archive".count)) }
         // Asked to split, but everything fit into one part.
-        if suffixes.count == 1, suffixes[0].hasSuffix(".001") { suffixes[0].removeLast(4) }
+        if suffixes.count == 1 {
+            suffixes[0] = suffixes[0].replacingOccurrences(
+                of: #"\.part\d+(?=\.rar$)|\.001$"#, with: "", options: .regularExpression)
+        }
 
         let base = Placement.freeName(WindowsNames.fixed(name), suffixes: suffixes, in: folder)
         return try zip(parts, suffixes).map { part, suffix in

@@ -11,6 +11,11 @@ struct PackView: View {
             VStack(spacing: 12) {
                 SourcesCard(model: model)
                 formatPicker
+                if model.storesOnly {
+                    StatusLine("RAR keeps files uncompressed. For a smaller archive, choose 7Z.", tone: .neutral)
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                        .padding(.horizontal, 4)
+                }
                 PasswordCard(model: model)
                 WindowsCard(model: model)
                 MoreOptions(model: model)
@@ -22,7 +27,7 @@ struct PackView: View {
 
     private var formatPicker: some View {
         HStack(spacing: 8) {
-            ForEach(formats) { format in
+            ForEach(ArchiveFormat.allCases) { format in
                 ChoiceTile(title: format.title, detail: format.detail, isSelected: model.options.format == format) {
                     model.options.format = format
                 }
@@ -30,16 +35,11 @@ struct PackView: View {
         }
     }
 
-    /// RAR appears only when RARLAB's own tool is there to create it.
-    private var formats: [ArchiveFormat] {
-        ArchiveFormat.allCases.filter { $0 != .rar || session.toolbox.rar != nil }
-    }
-
     private var bottomBar: some View {
         BottomBar {
             FolderMenu(folder: $model.folder, source: model.sources.first?.deletingLastPathComponent())
         } trailing: {
-            Button("Start Over") { session.startOver() }
+            Button("Back") { session.startOver() }
                 .controlSize(.large)
             MainButton("Pack", systemImage: "shippingbox.fill") { session.pack(model) }
                 .disabled(!model.canPack)
@@ -151,6 +151,8 @@ private struct PasswordCard: View {
                 passwordNote
                 if model.options.format == .zip {
                     zipProtection
+                } else if model.storesOnly {
+                    StatusLine("File names will be hidden too.", tone: .good)
                 } else {
                     Toggle("Hide file names too", isOn: $model.options.hidesNames)
                 }
@@ -285,17 +287,19 @@ private struct MoreOptions: View {
     var body: some View {
         DisclosureGroup("More options", isExpanded: $isExpanded) {
             Card {
-                Picker("Compression", selection: $model.options.level) {
-                    ForEach(CompressionLevel.allCases) { Text($0.title).tag($0) }
+                if !model.storesOnly {
+                    Picker("Compression", selection: $model.options.level) {
+                        ForEach(CompressionLevel.allCases) { Text($0.title).tag($0) }
+                    }
+                    .pickerStyle(.segmented)
                 }
-                .pickerStyle(.segmented)
                 if model.options.format.supportsVolumes {
                     Picker("Split into parts", selection: $model.options.volumeSize) {
                         Text("Do not split").tag(VolumeSize?.none)
                         ForEach(VolumeSize.allCases) { Text($0.title).tag(VolumeSize?.some($0)) }
                     }
                     if model.options.volumeSize != nil {
-                        StatusLine("The recipient needs all the parts. ZIP and 7Z parts open in 7-Zip.", tone: .neutral)
+                        StatusLine(partsNote, tone: .neutral)
                     }
                 }
                 Toggle(isOn: $model.isMacOnly) {
@@ -310,5 +314,11 @@ private struct MoreOptions: View {
             .padding(.top, 8)
         }
         .padding(.horizontal, 4)
+    }
+
+    private var partsNote: LocalizedStringKey {
+        model.options.format == .rar
+            ? "The recipient needs all the parts and WinRAR or 7-Zip."
+            : "The recipient needs all the parts and 7-Zip."
     }
 }

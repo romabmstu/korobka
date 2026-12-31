@@ -27,10 +27,10 @@ struct SettingsView: View {
             }
             Section("RAR") {
                 if Toolbox.installedRar() != nil {
-                    StatusLine("The rar tool is installed. You can create RAR archives.", tone: .good)
+                    StatusLine("The rar tool is installed. RAR archives will be compressed.", tone: .good)
                 } else {
                     Text(
-                        "Korobka opens RAR archives. Only RARLAB’s own tool may create them: install rar from rarlab.com and RAR will appear among the formats."
+                        "Korobka creates RAR archives without compression. To compress them, install the rar tool from rarlab.com: Korobka will find it."
                     )
                     .font(.callout)
                     .foregroundStyle(.secondary)

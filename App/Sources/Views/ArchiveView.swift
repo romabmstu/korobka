@@ -65,7 +65,7 @@ struct ArchiveView: View {
                 .textSelection(.enabled)
             HStack {
                 Button("Pack This File") { session.pack([model.url]) }
-                Button("Start Over") { session.startOver() }
+                Button("Back") { session.startOver() }
             }
             .controlSize(.large)
             .padding(.top, 10)
@@ -136,8 +136,11 @@ struct ArchiveView: View {
         } trailing: {
             Button("Unpack to…") { chooseFolder { unpack(model.selection, into: $0) } }
                 .controlSize(.large)
-            MainButton(model.selection.isEmpty ? "Unpack" : "Unpack Selected") { unpackHere() }
-                .disabled(contents.entries.isEmpty)
+            // Return in the search field must not unpack anything.
+            MainButton(model.selection.isEmpty ? "Unpack" : "Unpack Selected", isDefault: model.query.isEmpty) {
+                unpackHere()
+            }
+            .disabled(contents.entries.isEmpty)
         }
     }
 
@@ -203,7 +206,7 @@ private struct ArchiveHeader: View {
                     .disabled(model.contents == nil)
                 Button("Pack This File") { session.pack([model.url]) }
                 Divider()
-                Button("Start Over") { session.startOver() }
+                Button("Close Archive") { session.startOver() }
             }
             .labelStyle(.iconOnly)
             .menuStyle(.borderlessButton)

@@ -43,11 +43,43 @@
             try await capture(window.window, "pack", folder)
 
             session.pack(model)
-            try await wait { session.work == nil }
-            if let problem = session.problem { throw problem }
+            try await finish(session)
             try await capture(window.window, "done", folder)
             if case .done(.packed(let archive, _, _, _)) = session.screen {
                 note("packed \(archive.files.map(\.lastPathComponent)), problems \(archive.remainingProblems)")
+            }
+
+            // Every format, end to end: pack with a password, open, unpack.
+            for format in ArchiveFormat.allCases {
+                session.startOver()
+                session.pack([samples])
+                guard case .pack(let model) = session.screen else { continue }
+                model.options.format = format
+                model.usesPassword = true
+                model.password = "Correct-Horse-7"
+                try await wait { model.plan != nil }
+                if format == .rar { try await capture(window.window, "pack-rar", folder) }
+                session.pack(model)
+                try await finish(session)
+                guard case .done(let packed) = session.screen, let file = packed.files.first else {
+                    throw ArchiveError.failed("\(format): not packed")
+                }
+
+                session.startOver()
+                session.open([file])
+                guard case .archive(let opened) = session.screen else { continue }
+                try await wait { if case .loading = opened.state { false } else { true } }
+                if case .locked = opened.state {
+                    if format == .rar { try await capture(window.window, "locked", folder) }
+                    opened.password = "Correct-Horse-7"
+                    await opened.load()
+                }
+                guard opened.contents != nil else { throw ArchiveError.failed("\(format): \(opened.state)") }
+                opened.password = format.supportsPassword ? "Correct-Horse-7" : ""
+                session.unpack(opened, into: samples.deletingLastPathComponent())
+                try await finish(session)
+                if format == .zip { try await capture(window.window, "unpacked", folder) }
+                note("\(format): \(file.lastPathComponent) packed, opened and unpacked")
             }
 
             // The way Finder's "Compress" does it.
@@ -66,22 +98,37 @@
             try await capture(window.window, "archive", folder)
 
             session.repair(opened)
-            try await wait { session.work == nil }
-            if let problem = session.problem { throw problem }
+            try await finish(session)
             if case .done(let outcome) = session.screen, let file = outcome.files.first {
                 note("repaired \(file.lastPathComponent): problems \(ZipReport.read(file)?.problems ?? [])")
             }
+
+            let fake = samples.deletingLastPathComponent().appending(path: "Не архив.zip")
+            try Data("text".utf8).write(to: fake)
+            session.startOver()
+            session.open([fake])
+            if case .archive(let failed) = session.screen {
+                try await wait { if case .failed = failed.state { true } else { false } }
+            }
+            try await capture(window.window, "failure", folder)
 
             NSApp.appearance = NSAppearance(named: .darkAqua)
             session.startOver()
             session.pack([samples])
             if case .pack(let model) = session.screen { try await wait { model.plan != nil } }
             try await capture(window.window, "pack-dark", folder)
+            session.startOver()
+            try await capture(window.window, "start-dark", folder)
             NSApp.appearance = nil
 
             let settings = SettingsWindowController()
             settings.show()
             if let window = settings.window { try await capture(window, "settings", folder) }
+        }
+
+        private static func finish(_ session: Session) async throws {
+            try await wait { session.work == nil }
+            if let problem = session.problem { throw problem }
         }
 
         private static func makeSamples() throws -> URL {

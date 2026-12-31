@@ -50,6 +50,15 @@ final class Scratch {
         return URL(fileURLWithPath: full)
     }
 
+    /// Bytes that do not compress.
+    func random(_ name: String, count: Int) throws -> URL {
+        var generator = SystemRandomNumberGenerator()
+        let words = (0..<(count / 8 + 1)).map { _ in generator.next() as UInt64 }
+        let file = url.appendingPathComponent(name)
+        try words.withUnsafeBytes { Data($0.prefix(count)) }.write(to: file)
+        return file
+    }
+
     func names(_ path: String = "") -> [String] {
         (PosixFile.names(in: path.isEmpty ? url.path : url.path + "/" + path) ?? []).sorted()
     }
@@ -205,14 +214,116 @@ final class Scratch {
         #expect(contents.entries.map(\.path) == ["секрет.txt"])
     }
 
-    @Test(.enabled(if: TestTools.hasRar)) func rarRoundTrip() async throws {
+    // MARK: RAR
+
+    /// Without RARLAB's tool, whatever is installed on this machine.
+    private var builtIn: Packer { Packer(toolbox: Toolbox(engine: toolbox.engine)) }
+
+    private func packRar(_ sources: [URL], options: PackingOptions, name: String = "Архив") async throws
+        -> PackedArchive
+    {
+        var options = options
+        options.format = .rar
+        let plan = try PackingPlanner.plan(for: sources, audience: options.audience)
+        return try await builtIn.pack(plan, sources: sources, name: name, into: scratch.url, options: options)
+    }
+
+    @Test(arguments: [nil, "Пароль-123", "x"]) func rarRoundTrip(_ password: String?) async throws {
+        try scratch.write("Папка/Йод и ёж.txt".decomposedStringWithCanonicalMapping, "текст")
+        try scratch.write("Папка/Вопрос?.txt", "два")
+        try scratch.write("Папка/пустой", "")
+        try scratch.write("Папка/.DS_Store")
+        _ = try scratch.folder("Папка/Пустая папка")
+        let source = scratch.url.appendingPathComponent("Папка")
+
+        let archive = try await packRar([source], options: .init(password: password))
+        #expect(archive.files.map(\.lastPathComponent) == ["Архив.rar"])
+        #expect(archive.isTested)
+
+        let reader = ArchiveReader(toolbox: toolbox)
+        let target = try scratch.folder("out")
+        if password != nil {
+            await #expect(throws: ArchiveError.passwordRequired) { try await reader.read(archive.files[0]) }
+            await #expect(throws: ArchiveError.wrongPassword) {
+                try await reader.read(archive.files[0], password: "не тот")
+            }
+        }
+        let contents = try await reader.read(archive.files[0], password: password)
+        #expect(contents.type.lowercased().hasPrefix("rar"))
+        #expect(
+            Set(contents.entries.map { Array($0.path.utf8) })
+                == Set(
+                    ["Папка", "Папка/Йод и ёж.txt", "Папка/Вопрос_.txt", "Папка/пустой", "Папка/Пустая папка"]
+                        .map { Array($0.utf8) }))
+        _ = try await unpack(archive.files[0], password: password, into: target)
+        #expect(scratch.read("out/Папка/Йод и ёж.txt") == "текст")
+        #expect(scratch.read("out/Папка/Вопрос_.txt") == "два")
+        #expect(scratch.read("out/Папка/пустой") == "")
+    }
+
+    @Test(arguments: [nil, "Пароль-123"]) func rarSplitsIntoParts(_ password: String?) async throws {
+        // An odd length, so that padding and part borders do not line up.
+        let source = try scratch.random("случайное.bin", count: 40_000_013)
+        let small = try scratch.write("после.txt", "конец")
+        let archive = try await packRar([source, small], options: .init(password: password, volumeSize: .mail))
+        #expect(archive.files.map(\.lastPathComponent) == ["Архив.part1.rar", "Архив.part2.rar", "Архив.part3.rar"])
+        for file in archive.files {
+            #expect(try #require(PosixFile.info(file.path, followingLinks: false)).size <= 18_000_000)
+        }
+        #expect(ArchiveNaming.firstVolume(of: archive.files[2]) == archive.files[0])
+
+        let target = try scratch.folder("out")
+        _ = try await unpack(archive.files[0], password: password, into: target)
+        #expect(scratch.read("out/Архив/после.txt") == "конец")
+        #expect(
+            try Data(contentsOf: target.appendingPathComponent("Архив/случайное.bin")) == Data(contentsOf: source))
+
+        try FileManager.default.removeItem(at: archive.files[1])
+        await #expect(throws: ArchiveError.self) {
+            try await unpack(archive.files[0], password: password, into: target)
+        }
+    }
+
+    @Test func smallRarIsNotSplit() async throws {
+        let archive = try await packRar([try scratch.write("a.txt")], options: .init(volumeSize: .mail))
+        #expect(archive.files.map(\.lastPathComponent) == ["Архив.rar"])
+    }
+
+    @Test func rarKeepsLinksForMac() async throws {
+        try scratch.write("App.app/Contents/MacOS/run", "x")
+        chmod(scratch.url.path + "/App.app/Contents/MacOS/run", 0o755)
+        try PosixFile.makeLink(at: scratch.url.path + "/App.app/Contents/Current", to: "MacOS")
+        let archive = try await packRar(
+            [scratch.url.appendingPathComponent("App.app")], options: .init(audience: .macOnly))
+        let target = try scratch.folder("out")
+        _ = try await unpack(archive.files[0], into: target)
+        #expect(PosixFile.linkTarget(target.path + "/App.app/Contents/Current") == "MacOS")
+        let program = try #require(PosixFile.info(target.path + "/App.app/Contents/MacOS/run", followingLinks: false))
+        #expect(program.mode & 0o777 == 0o755)
+    }
+
+    @Test func cancelledRarLeavesNothing() async throws {
+        let source = scratch.url.appendingPathComponent("big.bin")
+        try Data(count: 300_000_000).write(to: source)
+        let packer = builtIn
+        let folder = scratch.url
+        let task = Task {
+            let plan = try PackingPlanner.plan(for: [source], audience: .everyone)
+            return try await packer.pack(
+                plan, sources: [source], name: "x", into: folder, options: .init(format: .rar, password: "abc"))
+        }
+        try await Task.sleep(for: .milliseconds(100))
+        task.cancel()
+        await #expect(throws: CancellationError.self) { try await task.value }
+        #expect(scratch.names() == ["big.bin"])
+    }
+
+    @Test(.enabled(if: TestTools.hasRar)) func rarWithInstalledTool() async throws {
         let source = try scratch.write("Папка/й.txt".precomposedStringWithCanonicalMapping, "rar")
             .deletingLastPathComponent()
         let options = PackingOptions(format: .rar, password: "Пароль-123")
         let archive = try await pack([source], options: options)
-        #expect(archive.files.map(\.lastPathComponent) == ["Архив.rar"])
         let target = try scratch.folder("out")
-        await #expect(throws: ArchiveError.passwordRequired) { try await unpack(archive.files[0], into: target) }
         _ = try await unpack(archive.files[0], password: "Пароль-123", into: target)
         #expect(scratch.read("out/Папка/й.txt") == "rar")
     }
@@ -234,11 +345,8 @@ final class Scratch {
     }
 
     @Test func splitsIntoParts() async throws {
-        // Random bytes do not compress, so 40 MB make three parts of 18 MB.
-        var generator = SystemRandomNumberGenerator()
-        let words = (0..<5_000_000).map { _ in generator.next() as UInt64 }
-        let source = scratch.url.appendingPathComponent("случайное.bin")
-        try words.withUnsafeBytes { Data($0) }.write(to: source)
+        // 40 MB make three parts of 18 MB.
+        let source = try scratch.random("случайное.bin", count: 40_000_000)
 
         let options = PackingOptions(level: .fast, volumeSize: .mail)
         let archive = try await pack([source], options: options)
@@ -375,6 +483,16 @@ final class Scratch {
         #expect(scratch.read("out/damaged/good.txt") == "целый файл")
     }
 
+    @Test(.enabled(if: getuid() != 0)) func lockedFileIsSkipped() async throws {
+        try scratch.write("П/открытый.txt")
+        try scratch.write("П/закрытый.txt")
+        chmod(scratch.url.path + "/П/закрытый.txt", 0)
+        let source = scratch.url.appendingPathComponent("П")
+        let plan = try PackingPlanner.plan(for: [source], audience: .everyone)
+        #expect(plan.unreadable.count == 1)
+        #expect(try await pack([source]).fileCount == 1)
+    }
+
     // MARK: Cleanliness
 
     @Test func cancellationLeavesNothing() async throws {
@@ -444,6 +562,15 @@ private final class Seen: @unchecked Sendable {
         for name in ["a.docx", "a.app", "photo.jpg", "report.001"] {
             #expect(!ArchiveNaming.isArchive(URL(fileURLWithPath: "/x/" + name)), "\(name)")
         }
+    }
+
+    @Test func findsFirstPartWithOrWithoutZeros() throws {
+        let scratch = try Scratch()
+        let last = try scratch.write("b.part10.rar")
+        let plain = try scratch.write("b.part1.rar")
+        #expect(ArchiveNaming.firstVolume(of: last) == plain)
+        let padded = try scratch.write("b.part01.rar")
+        #expect(ArchiveNaming.firstVolume(of: last) == padded)
     }
 
     @Test func dropsNestedSelection() {

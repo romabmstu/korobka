@@ -88,9 +88,7 @@ final class Session {
     }
 
     func pack(_ urls: [URL]) {
-        var options = preferences.packing
-        if options.format == .rar, toolbox.rar == nil { options.format = .zip }
-        screen = .pack(PackModel(sources: urls, options: options))
+        screen = .pack(PackModel(sources: urls, options: preferences.packing, compressesRar: toolbox.rar != nil))
     }
 
     /// "Zip for Windows" from the Finder: no questions asked.

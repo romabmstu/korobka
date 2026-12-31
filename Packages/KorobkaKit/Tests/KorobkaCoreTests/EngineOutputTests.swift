@@ -152,3 +152,27 @@ import Testing
         #expect(sevenZip.contains("-mhe=on"))
     }
 }
+
+@Suite struct RarFormatTests {
+    @Test func checksum() {
+        // The standard check value of CRC-32.
+        #expect(CRC32.of(Array("123456789".utf8)) == 0xCBF4_3926)
+        #expect(CRC32.of([]) == 0)
+        var pieces = CRC32()
+        for part in ["1", "2345678", "9"] { Array(part.utf8).withUnsafeBytes { pieces.update($0) } }
+        #expect(pieces.value == 0xCBF4_3926)
+    }
+
+    @Test func variableLengthIntegers() {
+        #expect(RarFormat.vint(0) == [0])
+        #expect(RarFormat.vint(127) == [0x7F])
+        #expect(RarFormat.vint(128) == [0x80, 0x01])
+        #expect(RarFormat.vint(.max).count == 10)
+    }
+
+    @Test func endHeader() {
+        // Checked with unrar 7: checksum, size, type 5, no flags.
+        #expect(RarFormat.endHeader(moreVolumesFollow: false).count == 8)
+        #expect(RarFormat.endHeader(moreVolumesFollow: false) == [0x19, 0xB2, 0x3A, 0x35, 0x03, 0x05, 0x00, 0x00])
+    }
+}
