@@ -1,0 +1,13 @@
+renamed 1, junk 1
+created Отчёт за июль.zip, protected true
+files after removing a folder: 3
+empty folder with a password can be created: false
+zip: Отчёт за июль (2).zip created, opened and unpacked
+sevenZip: Отчёт за июль.7z created, opened and unpacked
+rar: Отчёт за июль.rar created, opened and unpacked
+tarGzip: Отчёт за июль.tar.gz created, opened and unpacked
+made by macOS: problems [KorobkaCore.ZipReport.Problem.unmarkedNames, KorobkaCore.ZipReport.Problem.forbiddenNames, KorobkaCore.ZipReport.Problem.macJunk, KorobkaCore.ZipReport.Problem.decomposedNames]
+a single file can be previewed and dragged out
+copy Из Finder (Windows).zip: problems []
+still working: true
+finished

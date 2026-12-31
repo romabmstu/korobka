@@ -1,0 +1,14 @@
+Executable=/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.FRScaYuYzk/Korobka.app/Contents/PlugIns/KorobkaFinder.appex/Contents/MacOS/KorobkaFinder
+[Dict]
+	[Key] com.apple.security.app-sandbox
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.get-task-allow
+	[Value]
+		[Bool] true
+	[Key] com.apple.security.temporary-exception.files.home-relative-path.read-write
+	[Value]
+		[Array]
+			[String] /Library/Application Support/io.github.romabmstu.Korobka/
+     io.github.romabmstu.Korobka.Finder(0.1.0)	D07B7AC4-0B8D-4631-A4D5-86931A62CF61	2026-12-31 15:53:37 +0000	/private/var/folders/td/609dj45d7gl546wl1mn7dsbh0000gn/T/tmp.FRScaYuYzk/Korobka.app/Contents/PlugIns/KorobkaFinder.appex
+ (1 plug-in)

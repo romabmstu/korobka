@@ -1,0 +1,284 @@
+Building for debugging...
+[0/10] /Users/runner/work/korobka/korobka/Packages/KorobkaKit/.build/arm64-apple-macosx/debug/KorobkaKitPackageTests.derived/runner.swift
+[1/10] Write sources
+[7/10] Write swift-version-7974D3F7F03D5E95.txt
+[9/22] Emitting module KorobkaCore
+[10/26] Compiling KorobkaCore ArchiveContents.swift
+[11/26] Compiling KorobkaCore ArchiveFileName.swift
+[12/26] Compiling KorobkaCore CodePage.swift
+[13/26] Compiling KorobkaCore EngineCommand.swift
+[14/26] Compiling KorobkaCore EngineOutput.swift
+[15/26] Compiling KorobkaCore FinderRequest.swift
+[16/26] Compiling KorobkaCore MacJunk.swift
+[17/26] Compiling KorobkaCore PackingOptions.swift
+[18/26] Compiling KorobkaCore PackingPlan.swift
+[19/26] Emitting module TestSupport
+[20/26] Compiling TestSupport ZipFixture.swift
+[21/26] Compiling KorobkaCore PasswordGenerator.swift
+[22/26] Compiling KorobkaCore RarFormat.swift
+[23/26] Compiling KorobkaCore WindowsNames.swift
+[24/26] Compiling KorobkaCore ZipReport.swift
+[25/39] Compiling KorobkaEngine ArchiveReader.swift
+[26/39] Compiling KorobkaEngine BlockingWork.swift
+[27/39] Compiling KorobkaEngine Extractor.swift
+[28/39] Compiling KorobkaEngine Packer.swift
+[29/43] Compiling KorobkaEngine RarWriter.swift
+[30/43] Compiling KorobkaEngine ToolRunner.swift
+[31/43] Compiling KorobkaEngine Toolbox.swift
+[32/43] Compiling KorobkaEngine WorkFolder.swift
+[33/43] Compiling KorobkaCoreTests NamesInZipTests.swift
+[34/44] Compiling KorobkaCoreTests WindowsNamesTests.swift
+[35/44] Emitting module KorobkaCoreTests
+[36/44] Compiling KorobkaEngine PackingPlanner.swift
+[37/44] Compiling KorobkaEngine PosixFile.swift
+[40/44] Compiling KorobkaEngine Quarantine.swift
+[41/44] Compiling KorobkaEngine RarCipher.swift
+[42/44] Emitting module KorobkaEngine
+[43/46] Compiling KorobkaEngineTests RoundTripTests.swift
+[44/46] Emitting module KorobkaEngineTests
+[45/48] Emitting module KorobkaKitPackageTests
+[46/48] Compiling KorobkaKitPackageTests runner.swift
+[46/48] Write Objects.LinkFileList
+[47/48] Linking KorobkaKitPackageTests
+Build complete! (40.63s)
+Test Suite 'All tests' started at 2026-12-31 15:51:36.287.
+Test Suite 'All tests' passed at 2026-12-31 15:51:36.295.
+	 Executed 0 tests, with 0 failures (0 unexpected) in 0.000 (0.008) seconds
+◇ Test run started.
+↳ Testing Library Version: 1902
+↳ Target Platform: arm64e-apple-macos14.0
+◇ Suite ProgressParserTests started.
+◇ Suite WindowsNamesTests started.
+◇ Suite RoundTripTests started.
+◇ Suite ArchiveNamingTests started.
+◇ Suite ListingParserTests started.
+◇ Suite CodePageTests started.
+◇ Suite RarFormatTests started.
+◇ Suite FinderRequestTests started.
+◇ Suite PasswordTests started.
+◇ Suite MacJunkTests started.
+◇ Suite ArchiveTreeTests started.
+◇ Suite ZipReportTests started.
+◇ Suite EngineCommandTests started.
+◇ Suite DiagnosisTests started.
+◇ Test ignoresEverythingElse() started.
+◇ Test readsRedrawnLine() started.
+◇ Test fixes(_:_:) started.
+◇ Test leavesGoodNamesAlone() started.
+◇ Test numbersBeforeExtension() started.
+◇ Test survivesSplitChunks() started.
+◇ Test shortensButKeepsExtension() started.
+◇ Test fixedNamesAreAlwaysClean() started.
+◇ Test audienceFollowsTheContent() started.
+◇ Test cancelledRarLeavesNothing() started.
+◇ Test composesLetters() started.
+◇ Test zipIsReadyForWindows() started.
+◇ Test smallRarIsNotSplit() started.
+◇ Test reportsNotAnArchive() started.
+◇ Test reportsProgress() started.
+◇ Test hiddenNamesNeedThePassword() started.
+◇ Test linksOutsideAreRemoved() started.
+◇ Test readsWindowsNames(_:_:) started.
+◇ Test unprotectedArchiveIsNoticed() started.
+◇ Test dropsNestedSelection() started.
+◇ Test findsFirstPartWithOrWithoutZeros() started.
+◇ Test rarSplitsIntoParts(_:) started.
+◇ Test recognizesArchives() started.
+◇ Test cancellationLeavesNothing() started.
+◇ Test hostilePathsStayInside() started.
+◇ Test baseNames(_:_:) started.
+◇ Test tarGzipRoundTrip() started.
+◇ Test repairsMacArchive() started.
+◇ Test smallArchiveIsNotSplit() started.
+◇ Test namesDifferingInCaseBothSurvive() started.
+◇ Test linksBecomeFiles() started.
+◇ Test emptyFolderCannotHavePassword(_:) started.
+◇ Test passwordProtects(_:) started.
+➜ Test rarWithInstalledTool() skipped.
+◇ Test protectionIsConfirmed(_:) started.
+◇ Test nothingIsLeftBehind() started.
+◇ Test archiveNameIsComposed() started.
+◇ Test macModeKeepsLinks() started.
+◇ Test extractsOnlySelected() started.
+◇ Test rarRoundTrip(_:) started.
+◇ Test damagedFileDoesNotSpoilTheRest() started.
+◇ Test splitsIntoParts() started.
+◇ Test excludedFilesStayOut(_:_:) started.
+◇ Test lockedFileIsSkipped() started.
+◇ Test rarKeepsLinksForMac() started.
+◇ Test neverOverwrites() started.
+◇ Test readsEntries() started.
+◇ Test emptyArchive() started.
+◇ Test decodesCyrillic() started.
+◇ Test severalItemsGetTheirOwnFolder() started.
+◇ Test fallsBackWhenNothingFits() started.
+◇ Test detectsEncoding() started.
+◇ Test commandArrivesOnce() started.
+◇ Test menuFollowsTheSelection() started.
+◇ Test tablesCoverEveryByte() started.
+◇ Test detectsShortNames(_:) started.
+◇ Test zipNeedsLatinPasswords() started.
+◇ Test foreignLinksDoNothing(_:) started.
+◇ Test endHeader() started.
+◇ Test generatesDistinctUsablePasswords() started.
+◇ Test hostileNestingDoesNotOverflow() started.
+◇ Test recognizesServiceFiles() started.
+◇ Test buildsMissingFolders() started.
+◇ Test acceptsProperArchives() started.
+◇ Test seesForbiddenNames() started.
+◇ Test reportsWhatFinderProduces() started.
+◇ Test windowsArchiveIsNotAProblem() started.
+◇ Test checksum() started.
+◇ Test variableLengthIntegers() started.
+◇ Test survivesGarbage() started.
+◇ Test passwordStaysOffTheCommandLine() started.
+◇ Test hidesNamesOnlyWhereTheFormatCan() started.
+◇ Test case passing 2 arguments input → "Отчёт.docx", expected → "Отчёт.docx" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "Кто виноват?.txt", expected → "Кто виноват_.txt" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "12:30 встреча.txt", expected → "12-30 встреча.txt" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "«План» <черновик>.txt", expected → "«План» (черновик).txt" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "a"b"|c*.txt", expected → "a'b'-c_.txt" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "back\slash", expected → "back-slash" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "tab	here", expected → "tab_here" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "Конец. ", expected → "Конец" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "...", expected → "_" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "aux", expected → "_aux" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "NUL.txt", expected → "_NUL.txt" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "com1.log", expected → "_com1.log" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → "console.log", expected → "console.log" to fixes(_:_:) started.
+◇ Test case passing 2 arguments input → ".gitignore", expected → ".gitignore" to fixes(_:_:) started.
+◇ Test listsDamagedFiles() started.
+◇ Test explainsFailures() started.
+◇ Test case passing 2 arguments raw → [132, 174, 170, 227, 172, 165, 173, 226, 235, 47, 142, 226, 231, 241, 226, 32, 167, 160, 32, 168, 238, 171, 236, 46, 116, 120, 116], expected → .dosCyrillic to readsWindowsNames(_:_:) started.
+◇ Test case passing 2 arguments raw → [196, 238, 234, 243, 236, 229, 237, 242, 251, 47, 206, 242, 247, 184, 242, 32, 231, 224, 32, 232, 254, 235, 252, 46, 116, 120, 116], expected → .windowsCyrillic to readsWindowsNames(_:_:) started.
+◇ Test case passing 1 argument password → nil to rarSplitsIntoParts(_:) started.
+◇ Test case passing 1 argument password → "Пароль-123" to rarSplitsIntoParts(_:) started.
+◇ Test case passing 2 arguments file → "Отчёт.zip", expected → "Отчёт" to baseNames(_:_:) started.
+◇ Test case passing 2 arguments file → "a.tar.gz", expected → "a" to baseNames(_:_:) started.
+◇ Test case passing 2 arguments file → "a.tgz", expected → "a" to baseNames(_:_:) started.
+◇ Test case passing 2 arguments file → "b.part01.rar", expected → "b" to baseNames(_:_:) started.
+◇ Test case passing 2 arguments file → "c.zip.001", expected → "c" to baseNames(_:_:) started.
+◇ Test case passing 2 arguments file → "v1.2.zip", expected → "v1.2" to baseNames(_:_:) started.
+◇ Test case passing 2 arguments file → "d.7z.002", expected → "d" to baseNames(_:_:) started.
+◇ Test case passing 2 arguments file → "photo.r00", expected → "photo" to baseNames(_:_:) started.
+◇ Test case passing 1 argument format → .zip to emptyFolderCannotHavePassword(_:) started.
+◇ Test case passing 1 argument format → .sevenZip to emptyFolderCannotHavePassword(_:) started.
+◇ Test case passing 1 argument format → .rar to emptyFolderCannotHavePassword(_:) started.
+◇ Test case passing 1 argument options → PackingOptions(format: KorobkaCore.ArchiveFormat.zip, level: KorobkaCore.CompressionLevel.normal, password: Optional("Correct-Horse-1"), zipProtection: KorobkaCore.ZipProtection.aes256, hidesNames: true, volumeSize: nil, audience: KorobkaCore.Audience.everyone) to passwordProtects(_:) started.
+◇ Test case passing 1 argument options → PackingOptions(format: KorobkaCore.ArchiveFormat.zip, level: KorobkaCore.CompressionLevel.normal, password: Optional("Correct-Horse-1"), zipProtection: KorobkaCore.ZipProtection.zipCrypto, hidesNames: true, volumeSize: nil, audience: KorobkaCore.Audience.everyone) to passwordProtects(_:) started.
+◇ Test case passing 1 argument options → PackingOptions(format: KorobkaCore.ArchiveFormat.zip, level: KorobkaCore.CompressionLevel.normal, password: Optional("Correct-Horse-1"), zipProtection: KorobkaCore.ZipProtection.aes256, hidesNames: true, volumeSize: nil, audience: KorobkaCore.Audience.everyone) to protectionIsConfirmed(_:) started.
+◇ Test case passing 1 argument options → PackingOptions(format: KorobkaCore.ArchiveFormat.sevenZip, level: KorobkaCore.CompressionLevel.normal, password: Optional("Надёжный пароль 1"), zipProtection: KorobkaCore.ZipProtection.aes256, hidesNames: false, volumeSize: nil, audience: KorobkaCore.Audience.everyone) to passwordProtects(_:) started.
+◇ Test case passing 1 argument options → PackingOptions(format: KorobkaCore.ArchiveFormat.zip, level: KorobkaCore.CompressionLevel.normal, password: Optional("Correct-Horse-1"), zipProtection: KorobkaCore.ZipProtection.zipCrypto, hidesNames: true, volumeSize: nil, audience: KorobkaCore.Audience.everyone) to protectionIsConfirmed(_:) started.
+◇ Test case passing 1 argument options → PackingOptions(format: KorobkaCore.ArchiveFormat.sevenZip, level: KorobkaCore.CompressionLevel.normal, password: Optional("Correct-Horse-1"), zipProtection: KorobkaCore.ZipProtection.aes256, hidesNames: true, volumeSize: nil, audience: KorobkaCore.Audience.everyone) to protectionIsConfirmed(_:) started.
+◇ Test case passing 1 argument options → PackingOptions(format: KorobkaCore.ArchiveFormat.rar, level: KorobkaCore.CompressionLevel.normal, password: Optional("Correct-Horse-1"), zipProtection: KorobkaCore.ZipProtection.aes256, hidesNames: true, volumeSize: nil, audience: KorobkaCore.Audience.everyone) to protectionIsConfirmed(_:) started.
+◇ Test case passing 1 argument password → nil to rarRoundTrip(_:) started.
+◇ Test case passing 1 argument password → "Пароль-123" to rarRoundTrip(_:) started.
+◇ Test case passing 1 argument password → "x" to rarRoundTrip(_:) started.
+◇ Test case passing 2 arguments format → .zip, audience → .everyone to excludedFilesStayOut(_:_:) started.
+◇ Test case passing 2 arguments format → .zip, audience → .macOnly to excludedFilesStayOut(_:_:) started.
+◇ Test case passing 2 arguments format → .sevenZip, audience → .everyone to excludedFilesStayOut(_:_:) started.
+◇ Test case passing 2 arguments format → .sevenZip, audience → .macOnly to excludedFilesStayOut(_:_:) started.
+◇ Test case passing 2 arguments format → .rar, audience → .everyone to excludedFilesStayOut(_:_:) started.
+◇ Test case passing 2 arguments format → .rar, audience → .macOnly to excludedFilesStayOut(_:_:) started.
+◇ Test case passing 2 arguments format → .tarGzip, audience → .everyone to excludedFilesStayOut(_:_:) started.
+◇ Test case passing 2 arguments format → .tarGzip, audience → .macOnly to excludedFilesStayOut(_:_:) started.
+◇ Test case passing 1 argument name → "ДОГОВОР" to detectsShortNames(_:) started.
+◇ Test case passing 1 argument name → "Смета" to detectsShortNames(_:) started.
+◇ Test case passing 1 argument name → "ПРИЛОЖЕНИЕ 1.PDF" to detectsShortNames(_:) started.
+◇ Test case passing 1 argument name → "фото с дачи.jpg" to detectsShortNames(_:) started.
+◇ Test case passing 1 argument name → "Акт №5.doc" to detectsShortNames(_:) started.
+◇ Test case passing 1 argument link → "korobka://finder/11111111-2222-3333-4444-555555555555" to foreignLinksDoNothing(_:) started.
+◇ Test case passing 1 argument link → "korobka://finder/../secret" to foreignLinksDoNothing(_:) started.
+◇ Test case passing 1 argument link → "korobka://finder" to foreignLinksDoNothing(_:) started.
+◇ Test case passing 1 argument link → "korobka://other/11111111-2222-3333-4444-555555555555" to foreignLinksDoNothing(_:) started.
+◇ Test case passing 1 argument link → "https://finder/11111111-2222-3333-4444-555555555555" to foreignLinksDoNothing(_:) started.
+◇ Test case passing 1 argument link → "korobka://finder/secret" to foreignLinksDoNothing(_:) started.
+◇ Test case passing 1 argument link → "korobka://finder/x/11111111-2222-3333-4444-555555555555" to foreignLinksDoNothing(_:) started.
+✔ Test ignoresEverythingElse() passed after 7.153 seconds.
+✔ Test readsRedrawnLine() passed after 7.153 seconds.
+✔ Test fixes(_:_:) with 14 test cases passed after 7.153 seconds.
+✔ Test numbersBeforeExtension() passed after 7.153 seconds.
+✔ Test leavesGoodNamesAlone() passed after 7.153 seconds.
+✔ Test shortensButKeepsExtension() passed after 7.153 seconds.
+✔ Test fixedNamesAreAlwaysClean() passed after 7.153 seconds.
+✔ Test survivesSplitChunks() passed after 7.153 seconds.
+✔ Test composesLetters() passed after 7.153 seconds.
+✔ Test audienceFollowsTheContent() passed after 7.153 seconds.
+✔ Test dropsNestedSelection() passed after 7.154 seconds.
+✔ Test findsFirstPartWithOrWithoutZeros() passed after 7.154 seconds.
+✔ Test recognizesArchives() passed after 7.158 seconds.
+✔ Test baseNames(_:_:) with 8 test cases passed after 7.158 seconds.
+✔ Test namesDifferingInCaseBothSurvive() passed after 7.158 seconds.
+✔ Test readsEntries() passed after 7.231 seconds.
+✔ Test emptyArchive() passed after 7.242 seconds.
+✔ Test decodesCyrillic() passed after 7.242 seconds.
+✔ Test fallsBackWhenNothingFits() passed after 7.242 seconds.
+✔ Test detectsEncoding() passed after 7.242 seconds.
+✔ Test commandArrivesOnce() passed after 7.242 seconds.
+✔ Test menuFollowsTheSelection() passed after 7.243 seconds.
+✔ Test tablesCoverEveryByte() passed after 7.243 seconds.
+✔ Test detectsShortNames(_:) with 5 test cases passed after 7.243 seconds.
+✔ Test zipNeedsLatinPasswords() passed after 7.244 seconds.
+✔ Test foreignLinksDoNothing(_:) with 7 test cases passed after 7.245 seconds.
+✔ Test endHeader() passed after 7.245 seconds.
+✔ Test hostileNestingDoesNotOverflow() passed after 7.245 seconds.
+✔ Test recognizesServiceFiles() passed after 7.245 seconds.
+✔ Test generatesDistinctUsablePasswords() passed after 7.246 seconds.
+✔ Test acceptsProperArchives() passed after 7.245 seconds.
+✔ Test seesForbiddenNames() passed after 7.245 seconds.
+✔ Test buildsMissingFolders() passed after 7.246 seconds.
+✔ Test windowsArchiveIsNotAProblem() passed after 7.261 seconds.
+✔ Test checksum() passed after 7.261 seconds.
+✔ Test reportsWhatFinderProduces() passed after 7.262 seconds.
+✔ Test passwordStaysOffTheCommandLine() passed after 7.262 seconds.
+✔ Test variableLengthIntegers() passed after 7.262 seconds.
+✔ Test hidesNamesOnlyWhereTheFormatCan() passed after 7.262 seconds.
+✔ Test listsDamagedFiles() passed after 7.244 seconds.
+✔ Test explainsFailures() passed after 7.242 seconds.
+✔ Test reportsNotAnArchive() passed after 7.264 seconds.
+✔ Suite ProgressParserTests passed after 7.273 seconds.
+✔ Suite WindowsNamesTests passed after 7.274 seconds.
+✔ Suite ArchiveNamingTests passed after 7.274 seconds.
+✔ Suite ListingParserTests passed after 7.274 seconds.
+✔ Suite CodePageTests passed after 7.274 seconds.
+✔ Suite FinderRequestTests passed after 7.274 seconds.
+✔ Suite PasswordTests passed after 7.275 seconds.
+✔ Suite RarFormatTests passed after 7.275 seconds.
+✔ Suite ArchiveTreeTests passed after 7.275 seconds.
+✔ Suite MacJunkTests passed after 7.275 seconds.
+✔ Suite EngineCommandTests passed after 7.275 seconds.
+✔ Suite DiagnosisTests passed after 7.275 seconds.
+✔ Test smallRarIsNotSplit() passed after 7.283 seconds.
+✔ Test survivesGarbage() passed after 7.302 seconds.
+✔ Suite ZipReportTests passed after 7.304 seconds.
+✔ Test cancelledRarLeavesNothing() passed after 7.333 seconds.
+✔ Test cancellationLeavesNothing() passed after 7.570 seconds.
+✔ Test smallArchiveIsNotSplit() passed after 7.570 seconds.
+✔ Test archiveNameIsComposed() passed after 7.654 seconds.
+✔ Test emptyFolderCannotHavePassword(_:) with 3 test cases passed after 7.665 seconds.
+✔ Test hostilePathsStayInside() passed after 7.672 seconds.
+✔ Test damagedFileDoesNotSpoilTheRest() passed after 7.676 seconds.
+✔ Test reportsProgress() passed after 7.706 seconds.
+✔ Test lockedFileIsSkipped() passed after 7.738 seconds.
+✔ Test readsWindowsNames(_:_:) with 2 test cases passed after 7.739 seconds.
+✔ Test zipIsReadyForWindows() passed after 7.740 seconds.
+✔ Test unprotectedArchiveIsNoticed() passed after 7.742 seconds.
+✔ Test linksOutsideAreRemoved() passed after 7.981 seconds.
+✔ Test linksBecomeFiles() passed after 8.045 seconds.
+✔ Test repairsMacArchive() passed after 8.056 seconds.
+✔ Test extractsOnlySelected() passed after 8.057 seconds.
+✔ Test nothingIsLeftBehind() passed after 8.057 seconds.
+✔ Test macModeKeepsLinks() passed after 8.057 seconds.
+✔ Test protectionIsConfirmed(_:) with 4 test cases passed after 8.058 seconds.
+✔ Test rarKeepsLinksForMac() passed after 8.062 seconds.
+✔ Test severalItemsGetTheirOwnFolder() passed after 8.062 seconds.
+✔ Test excludedFilesStayOut(_:_:) with 8 test cases passed after 8.063 seconds.
+✔ Test hiddenNamesNeedThePassword() passed after 8.218 seconds.
+✔ Test neverOverwrites() passed after 8.327 seconds.
+✔ Test tarGzipRoundTrip() passed after 8.515 seconds.
+✔ Test rarRoundTrip(_:) with 3 test cases passed after 8.664 seconds.
+✔ Test passwordProtects(_:) with 3 test cases passed after 9.053 seconds.
+✔ Test rarSplitsIntoParts(_:) with 2 test cases passed after 10.207 seconds.
+✔ Test splitsIntoParts() passed after 10.709 seconds.
+✔ Suite RoundTripTests passed after 10.711 seconds.
+✔ Test run with 74 tests in 14 suites passed after 10.711 seconds.
