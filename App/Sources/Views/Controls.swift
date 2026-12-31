@@ -72,12 +72,12 @@ struct WideButton: View {
 
 /// Says that the password is on the clipboard: nothing else on screen changes.
 struct CopyPasswordButton: View {
-    let password: String
+    let model: ArchiveModel
     @State private var isCopied = false
 
     var body: some View {
         WideButton(isCopied ? "Password Copied" : "Copy Password") {
-            Clipboard.copySecret(password)
+            model.copyPassword()
             isCopied = true
         }
         .task(id: isCopied) {
@@ -121,7 +121,7 @@ struct FolderMenu: View {
 /// Password for a new archive. Readable from the start: a typo here would lock
 /// the files for good.
 struct NewPasswordField: View {
-    @Binding var password: String
+    @Bindable var draft: DraftModel
     @State private var isVisible = true
     @FocusState private var isFocused: Bool
 
@@ -130,9 +130,9 @@ struct NewPasswordField: View {
             HStack(spacing: 6) {
                 Group {
                     if isVisible {
-                        TextField("Password", text: $password)
+                        TextField("Password", text: $draft.password)
                     } else {
-                        SecureField("Password", text: $password)
+                        SecureField("Password", text: $draft.password)
                     }
                 }
                 .textFieldStyle(.roundedBorder)
@@ -144,13 +144,13 @@ struct NewPasswordField: View {
                 .buttonStyle(.borderless)
                 .help(isVisible ? "Hide Password" : "Show Password")
             }
-            if password.isEmpty {
-                Button("Create a strong password") { password = PasswordGenerator.make() }
+            if draft.password.isEmpty {
+                Button("Create a strong password") { draft.generatePassword() }
                     .buttonStyle(.link)
                     .font(.callout)
             }
         }
-        .onAppear { if password.isEmpty { isFocused = true } }
+        .onAppear { if draft.password.isEmpty { isFocused = true } }
     }
 }
 
@@ -164,6 +164,7 @@ struct PasswordPrompt: View {
     var body: some View {
         SecureField("Password", text: $model.password)
             .textFieldStyle(.roundedBorder)
+            .multilineTextAlignment(.leading)
             .focused($isFocused)
             .onSubmit { if !model.password.isEmpty { submit() } }
             .onAppear { isFocused = true }

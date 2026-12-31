@@ -167,6 +167,7 @@
             note("made by macOS: problems \(opened.contents?.windowsReport?.problems ?? [])")
             opened.selection = [samples.lastPathComponent + "/Договор №5.docx"]
             try await capture("archive")
+            try await singleFiles(opened, samples, place)
             opened.query = "Объект"
             try await capture("search")
             opened.query = ""
@@ -176,6 +177,26 @@
             let copy = try archive()
             note("copy \(copy.url.lastPathComponent): problems \(ZipReport.read(copy.url)?.problems ?? [])")
             session.goBack()
+        }
+
+        /// Quick Look and dragging to the Finder, without the mouse.
+        private func singleFiles(_ opened: ArchiveModel, _ samples: URL, _ place: URL) async throws {
+            let nodes = opened.files.nodes.first?.children ?? []
+            guard let node = nodes.first(where: { $0.name == "Смета.xlsx" }), let source = session.dragSource(for: node)
+            else { throw ArchiveError.failed("no file to look at") }
+            let original = try Data(contentsOf: samples.appending(path: node.name))
+
+            let target = place.appending(path: "dragged.xlsx")
+            try await source.write(to: target)
+            guard try Data(contentsOf: target) == original else { throw ArchiveError.failed("dragging changed a file") }
+
+            session.look(at: node, .quickLook)
+            try await finish()
+            guard let preview = session.preview, try Data(contentsOf: preview) == original else {
+                throw ArchiveError.failed("nothing to preview")
+            }
+            session.preview = nil
+            note("a single file can be previewed and dragged out")
         }
 
         private func failures(_ place: URL) async throws {

@@ -134,7 +134,7 @@ struct CreatedInspector: View {
             }
             .buttonStyle(.borderedProminent)
             WideButton("Show in Finder") { NSWorkspace.shared.activateFileViewerSelecting(archive.files) }
-            if archive.isProtected { CopyPasswordButton(password: model.password) }
+            if archive.isProtected { CopyPasswordButton(model: model) }
         }
     }
 }

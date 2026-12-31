@@ -16,15 +16,19 @@ copy="$(mktemp -d)/$FULL_PRODUCT_NAME"
 ditto "$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME" "$copy"
 codesign --force --deep --sign - "$copy" >"$shots/launch.log" 2>&1
 
-KOROBKA_SNAPSHOTS="$shots" "$copy/Contents/MacOS/$EXECUTABLE_NAME" \
-  -AppleLanguages '(ru)' -AppleLocale ru_RU >>"$shots/launch.log" 2>&1 &
-app=$!
-(sleep 240 && kill -9 "$app" 2>/dev/null) &
+# Through LaunchServices, so that the app becomes active and its windows look
+# the way people see them.
+open -n -W --env KOROBKA_SNAPSHOTS="$shots" --stderr "$shots/launch.log" "$copy" \
+  --args -AppleLanguages '(ru)' -AppleLocale ru_RU &
+opener=$!
+(sleep 240 && pkill -9 -f "$copy") >/dev/null 2>&1 &
 guard=$!
-if wait "$app"; then
+wait "$opener"
+kill "$guard" 2>/dev/null
+
+if [[ "$(tail -n 1 "$shots/log.txt" 2>/dev/null)" == finished ]]; then
   echo "Self-check passed"
 else
   echo "warning: self-check failed: $(tail -n 1 "$shots/log.txt" 2>/dev/null)"
 fi
-kill "$guard" 2>/dev/null
 exit 0

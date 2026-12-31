@@ -37,6 +37,7 @@ final class SessionWindowController: NSObject {
 
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         window.toolbarStyle = .unified
+        window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
         window.contentMinSize = NSSize(width: 420 + Self.panelWidth, height: 480)
@@ -93,19 +94,15 @@ final class SessionWindowController: NSObject {
             showsPanel = isReady
         }
         window.subtitle = files.map(Self.summary) ?? ""
-        if inspector.isCollapsed == showsPanel {
-            if window.isVisible {
-                inspector.animator().isCollapsed = !showsPanel
-            } else {
-                inspector.isCollapsed = !showsPanel
-            }
-        }
+        // Not animated: an archive may open while the panel is still sliding
+        // away, and AppKit would then leave it closed.
+        if inspector.isCollapsed == showsPanel { inspector.isCollapsed = !showsPanel }
         window.toolbar?.items.forEach { $0.isEnabled = isEnabled($0.itemIdentifier) }
     }
 
     /// "12 files, 48 MB"
     private static func summary(_ files: FileTree) -> String {
-        guard !files.isEmpty else { return "" }
+        guard files.fileCount > 0 else { return "" }
         return String(localized: "\(files.fileCount) files") + ", " + files.size.fileSize
     }
 
@@ -274,8 +271,19 @@ extension SessionWindowController: NSMenuItemValidation {
 
 extension SessionWindowController: NSWindowDelegate {
     func windowShouldClose(_ sender: NSWindow) -> Bool {
-        guard session.work != nil else { return true }
-        return QuitGuard.confirmStopping()
+        confirmClosing()
+    }
+
+    /// Asks before anything is lost.
+    func confirmClosing() -> Bool {
+        if session.work != nil { return ClosingGuard.confirmStopping() }
+        guard let archive, archive.isPasswordAtRisk else { return true }
+        switch ClosingGuard.askAboutPassword(of: archive.url.lastPathComponent) {
+        case .copy: archive.copyPassword()
+        case .discard: archive.giveUpPassword()
+        case .cancel: return false
+        }
+        return true
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -286,7 +294,24 @@ extension SessionWindowController: NSWindowDelegate {
 }
 
 @MainActor
-enum QuitGuard {
+enum ClosingGuard {
+    enum Answer { case copy, discard, cancel }
+
+    static func askAboutPassword(of file: String) -> Answer {
+        let alert = NSAlert()
+        alert.messageText = String(localized: "The password has not been copied")
+        alert.informativeText = String(
+            localized: "Korobka does not store passwords. Without it, nobody will open “\(file)”.")
+        alert.addButton(withTitle: String(localized: "Copy Password"))
+        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: String(localized: "Do Not Copy"))
+        return switch alert.runModal() {
+        case .alertFirstButtonReturn: .copy
+        case .alertThirdButtonReturn: .discard
+        default: .cancel
+        }
+    }
+
     static func confirmStopping() -> Bool {
         let alert = NSAlert()
         alert.messageText = String(localized: "Stop the work in progress?")

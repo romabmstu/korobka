@@ -138,7 +138,8 @@ final class Session {
                 plan, sources: sources, name: name, into: folder, options: options, progress: report)
             return try await Self.readBack(archive, password: options.effectivePassword, toolbox: toolbox)
         } then: { [weak self] in
-            self?.show($0)
+            let isGenerated = options.effectivePassword.map { $0 == draft.generatedPassword } ?? false
+            self?.show($0, isPasswordGenerated: isGenerated)
             self?.previousDraft = draft
         }
     }
@@ -158,10 +159,11 @@ final class Session {
         let password: String?
     }
 
-    private func show(_ finished: Finished) {
+    private func show(_ finished: Finished, isPasswordGenerated: Bool = false) {
         screen = .archive(
             ArchiveModel(
-                created: finished.archive, contents: finished.contents, password: finished.password, toolbox: toolbox))
+                created: finished.archive, contents: finished.contents, password: finished.password,
+                isGenerated: isPasswordGenerated, toolbox: toolbox))
     }
 
     // MARK: Unpacking

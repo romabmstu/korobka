@@ -7,14 +7,14 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                LabeledContent("Archives open in Korobka") {
+                LabeledContent("App for opening archives") {
                     if defaultApp.isKorobka {
-                        Text("Yes")
+                        Text(verbatim: "Korobka")
                     } else {
-                        Button("Make Default") { Task { await defaultApp.makeKorobkaDefault() } }
+                        Button("Use Korobka") { Task { await defaultApp.makeKorobkaDefault() } }
                     }
                 }
-                Picker("When you double-click an archive", selection: $preferences.openAction) {
+                Picker("Double-clicking an archive", selection: $preferences.openAction) {
                     Text("Show what is inside").tag(OpenAction.show)
                     Text("Unpack at once").tag(OpenAction.unpack)
                 }

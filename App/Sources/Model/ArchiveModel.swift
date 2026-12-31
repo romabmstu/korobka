@@ -32,6 +32,9 @@ final class ArchiveModel {
     /// The password opened something, so there is no reason to ask again.
     private(set) var isPasswordAccepted = false
     private(set) var passwordWasWrong = false
+    /// A generated password nobody has copied yet. Closing the window would lose
+    /// it, and the archive with it.
+    private(set) var isPasswordAtRisk = false
     /// Grows every time the password field should take the keyboard.
     private(set) var passwordRequests = 0
 
@@ -53,7 +56,10 @@ final class ArchiveModel {
     }
 
     /// An archive that has just been created and read back.
-    init(created archive: PackedArchive, contents: ArchiveContents, password: String?, toolbox: Toolbox) {
+    init(
+        created archive: PackedArchive, contents: ArchiveContents, password: String?, isGenerated: Bool,
+        toolbox: Toolbox
+    ) {
         let tree = FileTree(contents)
         url = archive.files[0]
         self.toolbox = toolbox
@@ -65,6 +71,7 @@ final class ArchiveModel {
         folder = archive.files[0].deletingLastPathComponent()
         self.password = password ?? ""
         isPasswordAccepted = password != nil
+        isPasswordAtRisk = password != nil && isGenerated
     }
 
     var contents: ArchiveContents? {
@@ -82,6 +89,16 @@ final class ArchiveModel {
         let task = Task { await read(codePage: codePage) }
         loading = task
         await task.value
+    }
+
+    func copyPassword() {
+        Clipboard.copySecret(password)
+        isPasswordAtRisk = false
+    }
+
+    /// The user knows and does not mind; quitting must not ask again.
+    func giveUpPassword() {
+        isPasswordAtRisk = false
     }
 
     func askForPassword() {

@@ -42,6 +42,9 @@ struct InspectorPane<Content: View, Buttons: View>: View {
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
+            // Touching the toolbar, the scroll view would slide under it and hide
+            // its first lines when the panel appears.
+            .padding(.top, 1)
             .disabled(session.work != nil)
 
             VStack(spacing: 8) {
@@ -99,6 +102,8 @@ struct ArchiveHeading<Details: View>: View {
                 .textSelection(.enabled)
             details
                 .foregroundStyle(.secondary)
+                .lineLimit(1)
+                .truncationMode(.middle)
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: .infinity)

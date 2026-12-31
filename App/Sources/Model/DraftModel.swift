@@ -48,7 +48,20 @@ final class DraftModel {
         return options
     }
 
-    var isEncrypted: Bool { usesPassword && options.format.supportsPassword }
+    /// Off for formats without passwords, but remembered for the others.
+    var isEncrypted: Bool {
+        get { usesPassword && options.format.supportsPassword }
+        set { usesPassword = newValue }
+    }
+
+    /// The last password made up here. Its owner has never typed it, so nobody
+    /// remembers it.
+    private(set) var generatedPassword: String?
+
+    func generatePassword() {
+        password = PasswordGenerator.make()
+        generatedPassword = password
+    }
 
     /// Files go into the archive as they are, whatever the compression setting says.
     var storesOnly: Bool { options.format == .rar && !compressesRar }

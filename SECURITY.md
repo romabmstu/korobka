@@ -14,6 +14,8 @@ An archive from the Internet is untrusted input, and a password is a secret. Kor
 
 **Passwords stay off the command line.** Any process can read another's arguments, so 7-Zip and rar receive the password through standard input. Korobka does not store passwords. A copied password is marked as concealed, and clipboard managers that follow the convention do not keep it.
 
+**Protection is tested, not assumed.** After creating an archive with a password, Korobka opens it without one. If that succeeds, or if there is not a single file to encrypt, the archive is not saved.
+
 **No shell.** Tools are started by absolute path with a list of arguments. File names are taken literally and never treated as patterns or options.
 
 **Parsing in a separate process.** Archives are parsed by 7-Zip outside the app. The one exception is the ZIP table of contents, which Korobka reads in Swift with every offset checked; tests feed it truncated and corrupted files.
@@ -26,9 +28,9 @@ An archive from the Internet is untrusted input, and a password is a secret. Kor
 
 ## What to know about ZIP passwords
 
-- *7-Zip or WinRAR* uses AES-256. Its strength is the strength of your password.
-- *Windows Explorer* uses the original ZIP cipher, the only one Explorer supports. It is broken: with a known file inside, the contents can be recovered without the password. Use it against curiosity, not against an attacker.
-- ZIP never hides file names. 7Z can, and RAR archives made by Korobka always do.
+- *Strong* encryption is AES-256. Its strength is the strength of your password.
+- *Simple* encryption is the original ZIP cipher, the only one Explorer supports. It is broken: with a known file inside, the contents can be recovered without the password. Use it against curiosity, not against an attacker.
+- ZIP never hides file names. 7Z and RAR archives made by Korobka always do.
 
 ## Known limitations
 

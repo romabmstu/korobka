@@ -5,8 +5,8 @@
 <h1 align="center">Korobka</h1>
 
 <p align="center">
-  <b>Archives from a Mac that open properly on Windows.</b><br>
-  ZIP, 7Z and RAR. Passwords. No gibberish instead of file names.<br>
+  <b>An archiver for the Mac: ZIP, 7Z and RAR.</b><br>
+  Passwords, volumes, and file names that survive the trip to Windows.<br>
   Free and open source.
 </p>
 
@@ -25,17 +25,34 @@ When you compress files in Finder and send them to someone on Windows, three thi
 
 Korobka writes names the way Windows expects, leaves the service files out and replaces characters Windows does not allow. Your own files are not touched.
 
+## How it works
+
+Drop files or an archive on the window.
+
+**Files become an archive.** On the left is everything that goes in; take out what you do not need. On the right are the name, format, password and folder. Press *Create Archive*, and the finished archive opens in the same window, ready to share or show in Finder.
+
+**An archive opens.** Press Space to look at a file, double-click to open it, or drag it out to Finder. *Unpack All* takes care of the rest.
+
+From Finder, right-click files and choose Services › *New Archive in Korobka* or *Compress to ZIP with Korobka*.
+
 ## What it does
 
-**Packs.** Drop files, choose ZIP, 7Z, RAR or TAR.GZ, press Pack. Before you do, Korobka shows which names will change and what will be left out. It then reads the archive back to make sure it is intact.
+- **Creates** ZIP, 7Z, RAR and TAR.GZ, and splits large archives into parts.
+- **Opens** ZIP, RAR, 7Z, TAR, GZ, XZ, BZ2, ZST, ISO, CAB and more, including encrypted and split ones.
+- **Protects with a password** and checks it: Korobka tries to open every new archive without the password. If that works, the archive is deleted and you see an error.
+- **Prepares names for Windows** without settings or questions. If a name had to change, the list shows it.
+- **Reads Russian names** in old Windows archives.
+- **Fixes** archives from Finder whose names would turn into gibberish on Windows.
 
-**Protects.** Type a password or create a strong one. For ZIP, say what the archive will be opened with: 7-Zip or WinRAR (AES-256) or plain Windows Explorer (weak, but nothing to install). 7Z and RAR can hide file names too.
+## Which password to choose
 
-**Opens.** ZIP, RAR, 7Z, TAR, GZ, XZ, BZ2, ZST, ISO, CAB and more, including encrypted and split archives. Look inside, open one file or unpack only what you need. Russian names in old Windows archives are recognized automatically.
+| Format | Opens with | File names without the password |
+| --- | --- | --- |
+| ZIP, strong encryption | 7-Zip, WinRAR | visible |
+| ZIP, simple encryption | Windows Explorer, 7-Zip, WinRAR | visible |
+| 7Z or RAR | 7-Zip, WinRAR | hidden |
 
-**Repairs.** Open a ZIP made in Finder and Korobka tells you what will break on Windows. *Fix* makes a clean copy.
-
-**Works from Finder.** Select files, right-click, Services › *Zip for Windows with Korobka*.
+Simple ZIP encryption can be cracked, so use another kind for anything important. A password protects files: an empty folder has nothing to protect, and Korobka will say so.
 
 ## About RAR
 
@@ -47,7 +64,7 @@ The container is written after the [format description](https://www.rarlab.com/t
 
 Open `Korobka.dmg` and drag Korobka to Applications. It needs macOS 14 or later.
 
-Korobka is not notarized by Apple, so macOS blocks the first launch. Run this once in Terminal:
+Korobka is not notarized by Apple, so macOS blocks the first launch. Open System Settings › Privacy & Security and click *Open Anyway*; you only need to do it once. Or do the same with one command in Terminal:
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Korobka.app

@@ -351,6 +351,16 @@
         }
       }
     },
+    "A password protects files, and there are only empty folders here.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль защищает файлы, а здесь только пустые папки."
+          }
+        }
+      }
+    },
     "About Korobka": {
       "localizations": {
         "ru": {
@@ -401,6 +411,16 @@
         }
       }
     },
+    "App for opening archives": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Программа для архивов"
+          }
+        }
+      }
+    },
     "Archive": {
       "localizations": {
         "ru": {
@@ -417,16 +437,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Имя архива"
-          }
-        }
-      }
-    },
-    "Archives open in Korobka": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открывать архивы в Korobka"
           }
         }
       }
@@ -711,12 +721,32 @@
         }
       }
     },
+    "Do Not Copy": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не копировать"
+          }
+        }
+      }
+    },
     "Does not open without the password": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Без пароля не открывается"
+          }
+        }
+      }
+    },
+    "Double-clicking an archive": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Двойной щелчок по архиву"
           }
         }
       }
@@ -961,22 +991,22 @@
         }
       }
     },
+    "Korobka does not store passwords. Without it, nobody will open “%@”.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korobka не хранит пароли. Без него никто не откроет «%@»."
+          }
+        }
+      }
+    },
     "Korobka on GitHub": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Korobka на GitHub"
-          }
-        }
-      }
-    },
-    "Make Default": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сделать программой по умолчанию"
           }
         }
       }
@@ -1581,6 +1611,16 @@
         }
       }
     },
+    "The password has not been copied": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пароль не скопирован"
+          }
+        }
+      }
+    },
     "The recipient needs 7-Zip or WinRAR. Even the file names are hidden without the password.": {
       "localizations": {
         "ru": {
@@ -1641,12 +1681,12 @@
         }
       }
     },
-    "There are only empty folders here. A password protects files.": {
+    "There are no files here, so there is nothing to protect.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Здесь только пустые папки, а пароль защищает файлы."
+            "value": "Внутри нет файлов, защищать паролем нечего."
           }
         }
       }
@@ -1791,6 +1831,16 @@
         }
       }
     },
+    "Use Korobka": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Назначить Korobka"
+          }
+        }
+      }
+    },
     "Western (CP437)": {
       "localizations": {
         "ru": {
@@ -1807,16 +1857,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Западноевропейская (CP850)"
-          }
-        }
-      }
-    },
-    "When you double-click an archive": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "По двойному щелчку на архиве"
           }
         }
       }
@@ -1867,16 +1907,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Неверный пароль. Проверьте раскладку и Caps Lock."
-          }
-        }
-      }
-    },
-    "Yes": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Да"
           }
         }
       }

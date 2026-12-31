@@ -74,16 +74,16 @@ private struct PasswordSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             OptionRow("Password") {
-                Toggle("Password", isOn: $draft.usesPassword)
+                Toggle("Password", isOn: $draft.isEncrypted)
                     .labelsHidden()
                     .toggleStyle(.switch)
                     .controlSize(.small)
                     .disabled(!draft.options.format.supportsPassword)
             }
             if draft.isEncrypted {
-                NewPasswordField(password: $draft.password)
+                NewPasswordField(draft: draft)
                 if let problem = draft.passwordProblem { Note(problem, tone: .problem) }
-                if draft.options.format == .zip {
+                if draft.options.format == .zip, !draft.hasNothingToEncrypt {
                     OptionRow("Encryption") {
                         Picker("Encryption", selection: $draft.options.zipProtection) {
                             Text("Strong").tag(ZipProtection.aes256)
@@ -93,7 +93,7 @@ private struct PasswordSection: View {
                         .fixedSize()
                     }
                 }
-                Note(draft.protectionNote)
+                if !draft.hasNothingToEncrypt { Note(draft.protectionNote) }
             }
         }
     }
@@ -170,7 +170,7 @@ extension DraftModel {
     }
 
     fileprivate var passwordProblem: LocalizedStringKey? {
-        if hasNothingToEncrypt { return "There are only empty folders here. A password protects files." }
+        if hasNothingToEncrypt { return "There are no files here, so there is nothing to protect." }
         return switch passwordCheck {
         case .notASCII: "For ZIP, use Latin letters, digits and symbols: others may not work on Windows."
         case .containsLineBreak: "The password contains a line break. Type it again."

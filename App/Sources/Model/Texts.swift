@@ -125,7 +125,7 @@ extension ArchiveError {
         case .nothingToPack:
             String(localized: "No files were found.")
         case .nothingToProtect:
-            String(localized: "There are only empty folders here. A password protects files.")
+            String(localized: "A password protects files, and there are only empty folders here.")
         case .notProtected:
             String(
                 localized:

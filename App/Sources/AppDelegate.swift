@@ -56,8 +56,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard !isStopping else { return .terminateCancel }
+        guard windows.allSatisfy({ $0.session.work != nil || $0.confirmClosing() }) else { return .terminateCancel }
         guard windows.contains(where: { $0.session.work != nil }) else { return .terminateNow }
-        guard !isStopping, QuitGuard.confirmStopping() else { return .terminateCancel }
+        guard ClosingGuard.confirmStopping() else { return .terminateCancel }
         isStopping = true
         windows.forEach { $0.session.close() }
         // Let the engine stop and its temporary files go, then quit for real.

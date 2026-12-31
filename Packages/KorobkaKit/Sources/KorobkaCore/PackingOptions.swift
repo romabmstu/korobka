@@ -1,7 +1,7 @@
 import Foundation
 
 public enum ArchiveFormat: String, Sendable, CaseIterable, Codable, Identifiable {
-    case zip, sevenZip, tarGzip, rar
+    case zip, sevenZip, rar, tarGzip
 
     public var id: String { rawValue }
 
