@@ -33,8 +33,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         #endif
         let provider = ServicesProvider(
-            onPack: { [weak self] urls in self?.idleWindow()?.session.pack(urls) },
-            onQuickZip: { [weak self] urls in self?.idleWindow()?.session.packAtOnce(urls) }
+            onPack: { [weak self] urls in self?.idleWindow()?.session.startDraft(urls) },
+            onQuickZip: { [weak self] urls in self?.idleWindow()?.session.zipAtOnce(urls) }
         )
         servicesProvider = provider
         NSApp.servicesProvider = provider
@@ -45,7 +45,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func application(_ application: NSApplication, open urls: [URL]) {
         let unpacks = Preferences.shared.openAction == .unpack
-        idleWindow()?.session.open(urls, unpackingAtOnce: unpacks)
+        open(urls, unpackingAtOnce: unpacks)
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -77,6 +77,19 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Windows
 
+    /// Every archive gets a window; other files go into a new archive together.
+    private func open(_ urls: [URL], unpackingAtOnce: Bool = false) {
+        guard urls.allSatisfy({ ArchiveNaming.isArchive($0) }) else {
+            idleWindow()?.session.open(urls)
+            return
+        }
+        // Parts of one archive are still one archive.
+        var opened: Set<URL> = []
+        for url in urls.map(ArchiveNaming.firstVolume) where opened.insert(url).inserted {
+            idleWindow()?.session.open([url], unpackingAtOnce: unpackingAtOnce)
+        }
+    }
+
     /// A window that is free to take new files, brought to the front.
     private func idleWindow() -> SessionWindowController? {
         if let idle = windows.last(where: { $0.session.isIdle }) {
@@ -89,7 +102,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @discardableResult
     private func makeWindow() -> SessionWindowController? {
         guard let toolbox else { return nil }
-        let controller = SessionWindowController(session: Session(toolbox: toolbox)) { [weak self] closed in
+        let session = Session(toolbox: toolbox)
+        session.openElsewhere = { [weak self] in self?.open($0) }
+        let controller = SessionWindowController(session: session) { [weak self] closed in
             self?.windows.removeAll { $0 === closed }
         }
         let previous = windows.last
@@ -105,7 +120,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func showSettings() { settings.show() }
 
     @objc func openFiles() {
-        FilePanels.chooseAnything { [weak self] urls in self?.idleWindow()?.session.open(urls) }
+        FilePanels.chooseAnything { [weak self] in self?.open($0) }
     }
 
     @objc func openProjectPage() {

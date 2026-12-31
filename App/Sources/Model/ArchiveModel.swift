@@ -3,7 +3,7 @@ import KorobkaCore
 import KorobkaEngine
 import Observation
 
-/// An opened archive.
+/// An archive on disk: opened by the user or just created here.
 @MainActor
 @Observable
 final class ArchiveModel {
@@ -17,20 +17,28 @@ final class ArchiveModel {
 
     let url: URL
     let fileSize: Int64
-    private(set) var state = State.loading
-    private(set) var tree: [ArchiveNode] = []
+    /// Set for an archive that was created in this window.
+    let created: PackedArchive?
+    private(set) var state: State
+    private(set) var files = FileTree()
+    /// What the list shows: everything or only the matches.
+    private(set) var visibleFiles = FileTree()
     var selection: Set<String> = []
     var query = "" {
-        didSet { updateMatches() }
+        didSet { if query != oldValue { filter() } }
     }
-    private(set) var matches: [ArchiveNode] = []
 
     var password = ""
-    /// The files are encrypted and there is no working password yet.
-    var asksForPassword = false
+    /// The password opened something, so there is no reason to ask again.
+    private(set) var isPasswordAccepted = false
     private(set) var passwordWasWrong = false
+    /// Grows every time the password field should take the keyboard.
+    private(set) var passwordRequests = 0
 
-    private var allNodes: [ArchiveNode] = []
+    /// Where to unpack.
+    var folder: URL
+    var unpacked: ExtractionResult?
+
     private let toolbox: Toolbox
     private var loading: Task<Void, Never>?
 
@@ -38,12 +46,33 @@ final class ArchiveModel {
         let first = ArchiveNaming.firstVolume(of: url)
         self.url = first
         self.toolbox = toolbox
-        fileSize = (try? first.resourceValues(forKeys: [.fileSizeKey]).fileSize).map(Int64.init) ?? 0
+        created = nil
+        state = .loading
+        fileSize = Int64((try? first.resourceValues(forKeys: [.fileSizeKey]).fileSize) ?? 0)
+        folder = Self.suggestedFolder(for: first)
+    }
+
+    /// An archive that has just been created and read back.
+    init(created archive: PackedArchive, contents: ArchiveContents, password: String?, toolbox: Toolbox) {
+        let tree = FileTree(contents)
+        url = archive.files[0]
+        self.toolbox = toolbox
+        created = archive
+        state = .ready(contents)
+        files = tree
+        visibleFiles = tree
+        fileSize = archive.size
+        folder = archive.files[0].deletingLastPathComponent()
+        self.password = password ?? ""
+        isPasswordAccepted = password != nil
     }
 
     var contents: ArchiveContents? {
         if case .ready(let contents) = state { contents } else { nil }
     }
+
+    /// Contents are encrypted and nothing has opened them yet.
+    var needsPassword: Bool { contents?.isEncrypted == true && !isPasswordAccepted }
 
     var usablePassword: String? { password.isEmpty ? nil : password }
 
@@ -55,44 +84,42 @@ final class ArchiveModel {
         await task.value
     }
 
-    func node(_ id: String) -> ArchiveNode? {
-        allNodes.first { $0.id == id }
+    func askForPassword() {
+        passwordRequests += 1
     }
 
     func rejectPassword() {
         passwordWasWrong = !password.isEmpty
+        isPasswordAccepted = false
         password = ""
-        asksForPassword = true
+        askForPassword()
     }
 
     func acceptPassword() {
+        guard usablePassword != nil else { return }
         passwordWasWrong = false
-        asksForPassword = false
+        isPasswordAccepted = true
     }
 
     private func read(codePage: CodePage?) async {
-        if contents == nil { state = .loading }
         do {
             let contents = try await ArchiveReader(toolbox: toolbox).read(
                 url, password: usablePassword, codePage: codePage, fallback: Preferences.fallbackCodePage)
-            let (tree, nodes) = await Task.detached(priority: .userInitiated) {
-                let tree = ArchiveNode.tree(from: contents.entries)
-                return (tree, Self.flatten(tree))
-            }.value
+            let files = await Task.detached(priority: .userInitiated) { FileTree(contents) }.value
             guard !Task.isCancelled else { return }
-            self.tree = tree
-            allNodes = nodes
+            // The list opened only because the password was right.
+            if case .locked = state { acceptPassword() }
+            self.files = files
             selection = []
             passwordWasWrong = false
-            updateMatches()
             state = .ready(contents)
+            filter()
         } catch is CancellationError {
             return
         } catch ArchiveError.passwordRequired {
             state = .locked
         } catch ArchiveError.wrongPassword {
-            passwordWasWrong = !password.isEmpty
-            password = ""
+            rejectPassword()
             state = .locked
         } catch let error as ArchiveError {
             state = .failed(error)
@@ -101,18 +128,16 @@ final class ArchiveModel {
         }
     }
 
-    private func updateMatches() {
+    private func filter() {
         let query = query.trimmingCharacters(in: .whitespaces)
-        // A flat list of a huge archive is no easier to read than the archive.
-        matches =
-            query.isEmpty
-            ? [] : Array(allNodes.lazy.filter { $0.name.localizedStandardContains(query) }.prefix(1000))
+        selection = []
+        visibleFiles = query.isEmpty ? files : files.matching(query)
     }
 
-    private nonisolated static func flatten(_ nodes: [ArchiveNode]) -> [ArchiveNode] {
-        nodes.flatMap { node in
-            let leaf = ArchiveNode(leafOf: node)
-            return [leaf] + flatten(node.children ?? [])
-        }
+    /// Next to the archive, or Downloads when that place is read-only, such as
+    /// a disk image.
+    private static func suggestedFolder(for archive: URL) -> URL {
+        let parent = archive.deletingLastPathComponent()
+        return FileManager.default.isWritableFile(atPath: parent.path) ? parent : .downloadsDirectory
     }
 }

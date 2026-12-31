@@ -142,6 +142,10 @@ public enum ArchiveError: Error, Sendable, Equatable {
     /// The file was edited or removed while it was being packed.
     case fileChanged(String)
     case nothingToPack
+    /// A password was set, but there is not a single file to encrypt.
+    case nothingToProtect
+    /// The finished archive opened without its password.
+    case notProtected
     case duplicateNames(String)
     case failed(String)
 }

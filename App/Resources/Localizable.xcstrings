@@ -1,12 +1,12 @@
 {
   "sourceLanguage": "en",
   "strings": {
-    "%@ instead of %@, %@ saved": {
+    "%@, %@ unpacked": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "%1$@ вместо %2$@, экономия %3$@"
+            "value": "%1$@, внутри %2$@"
           }
         }
       }
@@ -63,7 +63,7 @@
         }
       }
     },
-    "%lld files are damaged and may be incomplete:": {
+    "%lld files are damaged and may be incomplete.": {
       "localizations": {
         "en": {
           "variations": {
@@ -71,13 +71,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld file is damaged and may be incomplete:"
+                  "value": "%lld file is damaged and may be incomplete."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld files are damaged and may be incomplete:"
+                  "value": "%lld files are damaged and may be incomplete."
                 }
               }
             }
@@ -89,25 +89,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld файл повреждён и мог сохраниться не полностью:"
+                  "value": "%lld файл повреждён и мог сохраниться не полностью."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld файла повреждены и могли сохраниться не полностью:"
+                  "value": "%lld файла повреждены и могли сохраниться не полностью."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld файлов повреждены и могли сохраниться не полностью:"
+                  "value": "%lld файлов повреждены и могли сохраниться не полностью."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld файла повреждены и могли сохраниться не полностью:"
+                  "value": "%lld файла повреждены и могли сохраниться не полностью."
                 }
               }
             }
@@ -115,7 +115,7 @@
         }
       }
     },
-    "%lld items cannot be read and will be skipped.": {
+    "%lld items cannot be read and will be left out.": {
       "localizations": {
         "en": {
           "variations": {
@@ -123,13 +123,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld item cannot be read and will be skipped."
+                  "value": "%lld item cannot be read and will be left out."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld items cannot be read and will be skipped."
+                  "value": "%lld items cannot be read and will be left out."
                 }
               }
             }
@@ -141,25 +141,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld объект не читается и будет пропущен."
+                  "value": "%lld объект не читается и не попадёт в архив."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld объекта не читаются и будут пропущены."
+                  "value": "%lld объекта не читаются и не попадут в архив."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld объектов не читаются и будут пропущены."
+                  "value": "%lld объектов не читаются и не попадут в архив."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld объекта не читаются и будут пропущены."
+                  "value": "%lld объекта не читаются и не попадут в архив."
                 }
               }
             }
@@ -167,7 +167,7 @@
         }
       }
     },
-    "%lld links lead nowhere or repeat a folder and will be skipped": {
+    "%lld links lead nowhere and will be left out.": {
       "localizations": {
         "en": {
           "variations": {
@@ -175,13 +175,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld link leads nowhere or repeats a folder and will be skipped"
+                  "value": "%lld link leads nowhere and will be left out."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld links lead nowhere or repeat a folder and will be skipped"
+                  "value": "%lld links lead nowhere and will be left out."
                 }
               }
             }
@@ -193,25 +193,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылка ведёт в никуда или повторяет папку и будет пропущена"
+                  "value": "%lld ссылка никуда не ведёт и не попадёт в архив."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылки ведут в никуда или повторяют папку и будут пропущены"
+                  "value": "%lld ссылки никуда не ведут и не попадут в архив."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылок ведут в никуда или повторяют папку и будут пропущены"
+                  "value": "%lld ссылок никуда не ведут и не попадут в архив."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылки ведут в никуда или повторяют папку и будут пропущены"
+                  "value": "%lld ссылки никуда не ведут и не попадут в архив."
                 }
               }
             }
@@ -219,7 +219,7 @@
         }
       }
     },
-    "%lld links leading outside the archive were removed for safety": {
+    "%lld links leading outside the archive were removed for safety.": {
       "localizations": {
         "en": {
           "variations": {
@@ -227,13 +227,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld link leading outside the archive was removed for safety"
+                  "value": "%lld link leading outside the archive was removed for safety."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld links leading outside the archive were removed for safety"
+                  "value": "%lld links leading outside the archive were removed for safety."
                 }
               }
             }
@@ -245,181 +245,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылка вела за пределы архива и удалена для безопасности"
+                  "value": "%lld ссылка вела за пределы архива и удалена для безопасности."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылки вели за пределы архива и удалены для безопасности"
+                  "value": "%lld ссылки вели за пределы архива и удалены для безопасности."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылок вели за пределы архива и удалены для безопасности"
+                  "value": "%lld ссылок вели за пределы архива и удалены для безопасности."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылки вели за пределы архива и удалены для безопасности"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld macOS service files will be left out": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld macOS service file will be left out"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld macOS service files will be left out"
-                }
-              }
-            }
-          }
-        },
-        "ru": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld служебный файл macOS не попадёт в архив"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld служебных файла macOS не попадут в архив"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld служебных файлов macOS не попадут в архив"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld служебных файла macOS не попадут в архив"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld names not allowed on Windows will be changed": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld name not allowed on Windows will be changed"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld names not allowed on Windows will be changed"
-                }
-              }
-            }
-          }
-        },
-        "ru": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld имя недопустимо на Windows и будет изменено"
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld имени недопустимы на Windows и будут изменены"
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld имён недопустимы на Windows и будут изменены"
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld имени недопустимы на Windows и будут изменены"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "%lld paths are very long. On Windows, unpack closer to the root of the drive.": {
-      "localizations": {
-        "en": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld path is very long. On Windows, unpack closer to the root of the drive."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld paths are very long. On Windows, unpack closer to the root of the drive."
-                }
-              }
-            }
-          }
-        },
-        "ru": {
-          "variations": {
-            "plural": {
-              "one": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld очень длинный путь. На Windows распаковывайте ближе к корню диска."
-                }
-              },
-              "few": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld очень длинных пути. На Windows распаковывайте ближе к корню диска."
-                }
-              },
-              "many": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld очень длинных путей. На Windows распаковывайте ближе к корню диска."
-                }
-              },
-              "other": {
-                "stringUnit": {
-                  "state": "translated",
-                  "value": "%lld очень длинных пути. На Windows распаковывайте ближе к корню диска."
+                  "value": "%lld ссылки вели за пределы архива и удалены для безопасности."
                 }
               }
             }
@@ -432,7 +276,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "1,9 ГБ, для Telegram"
+            "value": "По 1,9 ГБ, для Telegram"
           }
         }
       }
@@ -442,7 +286,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "100 МБ"
+            "value": "По 100 МБ"
           }
         }
       }
@@ -452,7 +296,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "18 МБ, для почты"
+            "value": "По 18 МБ, для почты"
           }
         }
       }
@@ -462,27 +306,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "4 ГБ, для дисков FAT32"
-          }
-        }
-      }
-    },
-    "7-Zip or WinRAR": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7-Zip или WinRAR"
-          }
-        }
-      }
-    },
-    "7Z": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "7Z"
+            "value": "По 4 ГБ, для FAT32"
           }
         }
       }
@@ -502,7 +326,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Не хватает части программы"
+            "value": "В Korobka не хватает файлов"
           }
         }
       }
@@ -527,16 +351,6 @@
         }
       }
     },
-    "AES-256, strong protection": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "AES-256, надёжная защита"
-          }
-        }
-      }
-    },
     "About Korobka": {
       "localizations": {
         "ru": {
@@ -547,12 +361,32 @@
         }
       }
     },
+    "Add Files": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить файлы"
+          }
+        }
+      }
+    },
     "Add Files…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Добавить файлы…"
+          }
+        }
+      }
+    },
+    "After unpacking": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "После распаковки"
           }
         }
       }
@@ -587,22 +421,12 @@
         }
       }
     },
-    "Archive size: %@": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Размер архива: %@"
-          }
-        }
-      }
-    },
     "Archives open in Korobka": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Архивы открываются в Korobka"
+            "value": "Открывать архивы в Korobka"
           }
         }
       }
@@ -657,42 +481,12 @@
         }
       }
     },
-    "Check new archives for errors": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверять новые архивы на ошибки"
-          }
-        }
-      }
-    },
     "Check the keyboard layout and Caps Lock, then try again.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проверьте раскладку и Caps Lock, затем попробуйте ещё раз."
-          }
-        }
-      }
-    },
-    "Checked: the archive opens without errors": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверено: архив открывается без ошибок"
-          }
-        }
-      }
-    },
-    "Checking file names…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Проверка имён файлов…"
+            "value": "Проверьте раскладку и Caps Lock и попробуйте ещё раз."
           }
         }
       }
@@ -737,6 +531,16 @@
         }
       }
     },
+    "Choose Another File…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Выбрать другой файл…"
+          }
+        }
+      }
+    },
     "Choose another folder or allow access in System Settings › Privacy & Security › Files and Folders. Folder: %@": {
       "localizations": {
         "ru": {
@@ -752,7 +556,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Выберите файлы для упаковки или архив, который нужно открыть"
+            "value": "Выберите файлы для архива или готовый архив"
           }
         }
       }
@@ -763,16 +567,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выбрать…"
-          }
-        }
-      }
-    },
-    "Close Archive": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Закрыть архив"
           }
         }
       }
@@ -792,7 +586,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Закройте программу, которая с ним работает, и упакуйте ещё раз. Файл: %@"
+            "value": "Закройте программу, которая с ним работает, и попробуйте ещё раз. Файл: %@"
           }
         }
       }
@@ -837,7 +631,27 @@
         }
       }
     },
-    "Create a Strong Password": {
+    "Create Archive": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать архив"
+          }
+        }
+      }
+    },
+    "Create a Fixed Copy": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Создать исправленную копию"
+          }
+        }
+      }
+    },
+    "Create a strong password": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -847,12 +661,12 @@
         }
       }
     },
-    "Creates a clean copy next to this archive": {
+    "Creating the archive…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Создаёт исправленную копию рядом с архивом"
+            "value": "Создание архива…"
           }
         }
       }
@@ -882,7 +696,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Кириллица (архиваторы Windows, CP866)"
+            "value": "Кириллица (CP866)"
           }
         }
       }
@@ -897,22 +711,12 @@
         }
       }
     },
-    "Desktop": {
+    "Does not open without the password": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Рабочий стол"
-          }
-        }
-      }
-    },
-    "Do not split": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Не делить"
+            "value": "Без пароля не открывается"
           }
         }
       }
@@ -923,16 +727,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скачайте Korobka ещё раз и замените эту копию."
-          }
-        }
-      }
-    },
-    "Downloads": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Загрузки"
           }
         }
       }
@@ -952,7 +746,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Перетащите сюда файлы или архив"
+            "value": "Перетащите файлы или архив"
           }
         }
       }
@@ -967,12 +761,12 @@
         }
       }
     },
-    "Everything in this archive is encrypted, even the file names.": {
+    "Encryption": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В этом архиве зашифровано всё, даже имена файлов."
+            "value": "Шифрование"
           }
         }
       }
@@ -997,37 +791,17 @@
         }
       }
     },
-    "File names will be hidden too.": {
+    "Files become an archive, an archive opens": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Имена файлов тоже будут скрыты."
+            "value": "Файлы станут архивом, архив откроется"
           }
         }
       }
     },
-    "File names will be readable on Windows": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Имена файлов на Windows не испортятся"
-          }
-        }
-      }
-    },
-    "Files will be packed so that they open on Windows without surprises. An archive will be opened.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Файлы упакуются так, чтобы на Windows всё открылось без сюрпризов. Архив просто откроется."
-          }
-        }
-      }
-    },
-    "Find a file": {
+    "Find a File": {
       "localizations": {
         "ru": {
           "stringUnit": {
@@ -1037,32 +811,42 @@
         }
       }
     },
-    "Fix": {
+    "Find a file": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Исправить"
+            "value": "Поиск"
           }
         }
       }
     },
-    "For Linux and servers": {
+    "For Linux and servers. Has no passwords.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для Linux и серверов"
+            "value": "Для Linux и серверов. Пароль не поддерживает."
           }
         }
       }
     },
-    "For ZIP, use only Latin letters, digits and symbols. Other letters may not open on Windows.": {
+    "For ZIP, use Latin letters, digits and symbols: others may not work on Windows.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Для ZIP подойдут только латинские буквы, цифры и знаки: пароль с русскими буквами на Windows может не сработать."
+            "value": "Для ZIP подходят латинские буквы, цифры и знаки. Другие на Windows могут не сработать."
+          }
+        }
+      }
+    },
+    "Format": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Формат"
           }
         }
       }
@@ -1083,16 +867,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Справка"
-          }
-        }
-      }
-    },
-    "Hide": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скрыть"
           }
         }
       }
@@ -1127,16 +901,6 @@
         }
       }
     },
-    "Hide file names too": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Скрыть и имена файлов"
-          }
-        }
-      }
-    },
     "If the names look wrong, choose another encoding": {
       "localizations": {
         "ru": {
@@ -1152,7 +916,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Установите Korobka заново. Если вы создавали архив RAR, проверьте, установлена ли утилита rar."
+            "value": "Установите Korobka заново. Если вы создавали архив RAR, проверьте, что утилита rar на месте."
           }
         }
       }
@@ -1172,7 +936,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Korobka не знает способ сжатия или шифрования, который в нём использован."
+            "value": "В нём неизвестный Korobka способ сжатия или шифрования."
           }
         }
       }
@@ -1187,32 +951,12 @@
         }
       }
     },
-    "Keep symbolic links and exact names, as apps require.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сохранить символические ссылки и точные имена. Это нужно программам."
-          }
-        }
-      }
-    },
     "Korean (CP949)": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Корейская (CP949)"
-          }
-        }
-      }
-    },
-    "Korobka creates RAR archives without compression. To compress them, install the rar tool from rarlab.com: Korobka will find it.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Korobka создаёт архивы RAR без сжатия. Чтобы сжимать их, установите утилиту rar с сайта rarlab.com: Korobka найдёт её сама."
           }
         }
       }
@@ -1227,32 +971,12 @@
         }
       }
     },
-    "Letters like “й” and “ё” will fall apart": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Буквы «й» и «ё» распадутся на части"
-          }
-        }
-      }
-    },
     "Make Default": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Сделать программой по умолчанию"
-          }
-        }
-      }
-    },
-    "Make a Copy for Windows": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Сделать копию для Windows"
           }
         }
       }
@@ -1272,37 +996,47 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ещё"
-          }
-        }
-      }
-    },
-    "More options": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
             "value": "Дополнительно"
           }
         }
       }
     },
-    "Move archives to the Trash after unpacking": {
+    "Move the archive to the Trash": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "После распаковки убирать архив в Корзину"
+            "value": "Убрать архив в Корзину"
           }
         }
       }
     },
-    "Names and links will stay exactly as they are on this Mac.": {
+    "Name": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Имена и ссылки останутся такими же, как на этом Mac."
+            "value": "Имя"
+          }
+        }
+      }
+    },
+    "Name encoding": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кодировка"
+          }
+        }
+      }
+    },
+    "New Archive": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новый архив"
           }
         }
       }
@@ -1317,12 +1051,12 @@
         }
       }
     },
-    "Next to the files": {
+    "No": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Рядом с файлами"
+            "value": "Нет"
           }
         }
       }
@@ -1332,17 +1066,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Файлов не нашлось."
-          }
-        }
-      }
-    },
-    "Non-Latin file names may turn into gibberish": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Русские имена файлов могут превратиться в кракозябры"
+            "value": "Файлы не найдены."
           }
         }
       }
@@ -1357,22 +1081,32 @@
         }
       }
     },
+    "Not compressed": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без сжатия"
+          }
+        }
+      }
+    },
+    "Not compressed. The recipient needs WinRAR, 7-Zip or Windows 11.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Без сжатия. Получателю нужен WinRAR, 7-Zip или Windows 11."
+          }
+        }
+      }
+    },
     "Not enough disk space": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Не хватает места на диске"
-          }
-        }
-      }
-    },
-    "Nothing to install, but easy to crack": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Без программ, но защита слабая"
           }
         }
       }
@@ -1387,22 +1121,12 @@
         }
       }
     },
-    "Old archive. Encoding of the names:": {
+    "On Windows, the file names in this archive turn into gibberish.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Старый архив. Кодировка имён:"
-          }
-        }
-      }
-    },
-    "Only for Mac": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Только для Mac"
+            "value": "На Windows имена файлов из этого архива превратятся в набор символов."
           }
         }
       }
@@ -1417,32 +1141,32 @@
         }
       }
     },
-    "Opening archives": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Открытие архивов"
-          }
-        }
-      }
-    },
     "Opening the file…": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Открытие файла…"
+            "value": "Файл открывается…"
           }
         }
       }
     },
-    "Opens anywhere": {
+    "Opens in Windows Explorer, but such a password can be cracked. The file names can be seen without it.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Откроется везде"
+            "value": "Откроется в Проводнике Windows, но такой пароль можно взломать. Имена файлов видны без него."
+          }
+        }
+      }
+    },
+    "Opens on any computer": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откроется на любом компьютере"
           }
         }
       }
@@ -1457,56 +1181,6 @@
         }
       }
     },
-    "Pack": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Упаковать"
-          }
-        }
-      }
-    },
-    "Pack This File": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Упаковать этот файл"
-          }
-        }
-      }
-    },
-    "Pack for Mac": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Упаковать для Mac"
-          }
-        }
-      }
-    },
-    "Packed": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Упаковано"
-          }
-        }
-      }
-    },
-    "Packing…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Упаковка…"
-          }
-        }
-      }
-    },
     "Password": {
       "localizations": {
         "ru": {
@@ -1517,22 +1191,12 @@
         }
       }
     },
-    "Password for the archive": {
+    "Password Copied": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Пароль от архива"
-          }
-        }
-      }
-    },
-    "Password protected": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Защищён паролем"
+            "value": "Пароль скопирован"
           }
         }
       }
@@ -1577,32 +1241,22 @@
         }
       }
     },
+    "Quick Look": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Быстрый просмотр"
+          }
+        }
+      }
+    },
     "Quit Korobka": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Завершить Korobka"
-          }
-        }
-      }
-    },
-    "RAR": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RAR"
-          }
-        }
-      }
-    },
-    "RAR keeps files uncompressed. For a smaller archive, choose 7Z.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "RAR сохраняет файлы без сжатия. Если важен размер, выберите 7Z."
           }
         }
       }
@@ -1617,12 +1271,22 @@
         }
       }
     },
-    "Remove": {
+    "Remove from the List": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Убрать"
+            "value": "Убрать из списка"
+          }
+        }
+      }
+    },
+    "Save to": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сохранить в"
           }
         }
       }
@@ -1633,26 +1297,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "Выбрать все"
-          }
-        }
-      }
-    },
-    "Send all %lld parts and open the first one": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Отправьте все части (%lld). Открывать нужно первую."
-          }
-        }
-      }
-    },
-    "Send the password separately from the archive": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Пароль отправьте отдельно от архива"
           }
         }
       }
@@ -1673,6 +1317,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Настройки…"
+          }
+        }
+      }
+    },
+    "Share": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поделиться"
           }
         }
       }
@@ -1727,12 +1381,12 @@
         }
       }
     },
-    "Show the result in Finder": {
+    "Show the files in Finder": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Показывать результат в Finder"
+            "value": "Показать файлы в Finder"
           }
         }
       }
@@ -1747,6 +1401,26 @@
         }
       }
     },
+    "Simple": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Простое"
+          }
+        }
+      }
+    },
+    "Size": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Размер"
+          }
+        }
+      }
+    },
     "Smaller": {
       "localizations": {
         "ru": {
@@ -1757,32 +1431,22 @@
         }
       }
     },
-    "Smaller, hides file names": {
+    "Smaller than ZIP": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Меньше размер, скрывает имена"
+            "value": "Сжимает сильнее, чем ZIP"
           }
         }
       }
     },
-    "Some file names may still look wrong on Windows": {
+    "Smaller than ZIP. The recipient needs 7-Zip, WinRAR or Windows 11.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Некоторые имена на Windows могут выглядеть неправильно"
-          }
-        }
-      }
-    },
-    "Some names are not allowed on Windows": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Некоторые имена на Windows недопустимы"
+            "value": "Сжимает сильнее, чем ZIP. Получателю нужен 7-Zip, WinRAR или Windows 11."
           }
         }
       }
@@ -1797,22 +1461,12 @@
         }
       }
     },
-    "Split into parts": {
+    "Split": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Разделить на части"
-          }
-        }
-      }
-    },
-    "Start Over": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Начать заново"
+            "value": "Разделить"
           }
         }
       }
@@ -1837,22 +1491,12 @@
         }
       }
     },
-    "TAR.GZ": {
+    "Strong": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "TAR.GZ"
-          }
-        }
-      }
-    },
-    "TAR.GZ has no encryption. Choose ZIP or 7Z.": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "В TAR.GZ нет шифрования. Выберите ZIP или 7Z."
+            "value": "Надёжное"
           }
         }
       }
@@ -1867,12 +1511,52 @@
         }
       }
     },
+    "The archive is empty": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архив пустой"
+          }
+        }
+      }
+    },
+    "The archive is protected with a password": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Архив защищён паролем"
+          }
+        }
+      }
+    },
     "The file has an archive’s extension but something else inside. It may not have downloaded completely.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Расширение у файла как у архива, но внутри что-то другое. Возможно, он скачался не полностью."
+            "value": "Расширение как у архива, но внутри что-то другое. Возможно, файл скачался не полностью."
+          }
+        }
+      }
+    },
+    "The finished archive opened without its password, so Korobka deleted it. Please report this on GitHub.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Готовый архив открылся без пароля, поэтому Korobka его удалила. Сообщите об этом на GitHub."
+          }
+        }
+      }
+    },
+    "The names of the files are hidden too.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Имена файлов тоже скрыты."
           }
         }
       }
@@ -1882,37 +1566,57 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "В пароле есть перенос строки. Введите пароль заново."
+            "value": "В пароле есть перенос строки. Введите его заново."
           }
         }
       }
     },
-    "The rar tool is installed. RAR archives will be compressed.": {
+    "The password did not work": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Утилита rar установлена, архивы RAR будут сжиматься."
+            "value": "Пароль не сработал"
           }
         }
       }
     },
-    "The recipient needs all the parts and 7-Zip.": {
+    "The recipient needs 7-Zip or WinRAR. Even the file names are hidden without the password.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Получателю понадобятся все части и 7-Zip."
+            "value": "Получателю нужен 7-Zip или WinRAR. Без пароля не видны даже имена файлов."
           }
         }
       }
     },
-    "The recipient needs all the parts and WinRAR or 7-Zip.": {
+    "The recipient needs 7-Zip or WinRAR. The file names can be seen without the password.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Получателю понадобятся все части и WinRAR или 7-Zip."
+            "value": "Получателю нужен 7-Zip или WinRAR. Имена файлов видны без пароля."
+          }
+        }
+      }
+    },
+    "The recipient needs WinRAR, 7-Zip or Windows 11.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получателю нужен WinRAR, 7-Zip или Windows 11."
+          }
+        }
+      }
+    },
+    "The recipient needs all the parts.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Получателю нужны все части."
           }
         }
       }
@@ -1927,22 +1631,32 @@
         }
       }
     },
-    "There are macOS service files inside": {
+    "There are %lld parts. Send them all, the first one opens the archive.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Внутри есть служебные файлы macOS"
+            "value": "Частей: %lld. Отправьте все, открывать нужно первую."
           }
         }
       }
     },
-    "There is a Mac app inside. To run it on another Mac, pack it as is.": {
+    "There are only empty folders here. A password protects files.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Внутри программа для Mac. Чтобы она запустилась на другом Mac, упакуйте её без изменений."
+            "value": "Здесь только пустые папки, а пароль защищает файлы."
+          }
+        }
+      }
+    },
+    "There is a Mac app inside, so names and links stay exactly as they are.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Внутри программа для Mac, поэтому имена и ссылки сохранятся как есть."
           }
         }
       }
@@ -1957,12 +1671,12 @@
         }
       }
     },
-    "This archive will cause trouble on Windows": {
+    "There is nothing to protect with a password": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "На Windows с этим архивом будут проблемы"
+            "value": "Паролю нечего защищать"
           }
         }
       }
@@ -1992,7 +1706,7 @@
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Два файла с одинаковым именем"
+            "value": "У двух файлов одинаковое имя"
           }
         }
       }
@@ -2017,12 +1731,12 @@
         }
       }
     },
-    "Unpack": {
+    "Unpack All": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Распаковать"
+            "value": "Распаковать всё"
           }
         }
       }
@@ -2037,16 +1751,6 @@
         }
       }
     },
-    "Unpack Selected to…": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Распаковать выбранное в…"
-          }
-        }
-      }
-    },
     "Unpack at once": {
       "localizations": {
         "ru": {
@@ -2057,12 +1761,12 @@
         }
       }
     },
-    "Unpack to…": {
+    "Unpack to": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Распаковать в…"
+            "value": "Распаковать в"
           }
         }
       }
@@ -2107,36 +1811,6 @@
         }
       }
     },
-    "What will they open it with?": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Чем будут открывать архив?"
-          }
-        }
-      }
-    },
-    "When it is done": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Когда всё готово"
-          }
-        }
-      }
-    },
-    "When only RAR will do": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Если просят именно RAR"
-          }
-        }
-      }
-    },
     "When you double-click an archive": {
       "localizations": {
         "ru": {
@@ -2147,12 +1821,12 @@
         }
       }
     },
-    "Where to save the archive": {
+    "Will be saved as “%@”": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Куда сохранить архив"
+            "value": "Сохранится как «%@»"
           }
         }
       }
@@ -2167,12 +1841,12 @@
         }
       }
     },
-    "Windows Explorer": {
+    "Windows cannot unpack some of the files because of their names.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Проводник Windows"
+            "value": "Windows не сможет распаковать часть файлов из-за знаков в именах."
           }
         }
       }
@@ -2207,16 +1881,6 @@
         }
       }
     },
-    "ZIP": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "ZIP"
-          }
-        }
-      }
-    },
     "Zoom": {
       "localizations": {
         "ru": {
@@ -2227,22 +1891,22 @@
         }
       }
     },
-    "and %lld more": {
+    "instead of “%@”": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "и ещё %lld"
+            "value": "вместо «%@»"
           }
         }
       }
     },
-    "“%@” was added from two different folders. Rename one of them or turn off “Only for Mac”.": {
+    "“%@” was added from two different folders. Rename one of them.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "«%@» добавлен из двух разных папок. Переименуйте один из них или выключите «Только для Mac»."
+            "value": "«%@» добавлен из двух разных папок. Переименуйте один из них."
           }
         }
       }

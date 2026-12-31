@@ -2,15 +2,26 @@ import AppKit
 import KorobkaCore
 import UniformTypeIdentifiers
 
-/// System icons by file extension. The files exist only inside the archive.
+/// System icons by file extension. The files themselves may exist only inside
+/// an archive, or not yet.
 @MainActor
 enum FileIcons {
     private static var cache: [String: NSImage] = [:]
 
     static func icon(for node: ArchiveNode) -> NSImage {
-        let key = node.isDirectory ? "/" : (node.name as NSString).pathExtension.lowercased()
+        let fileExtension = (node.name as NSString).pathExtension
+        guard node.isDirectory else { return icon(forExtension: fileExtension) }
+        // "Report.app" is a folder on disk but not for people.
+        let package = UTType(filenameExtension: fileExtension, conformingTo: .package)
+        return icon("/" + fileExtension.lowercased(), package.flatMap { $0.isDeclared ? $0 : nil } ?? .folder)
+    }
+
+    static func icon(forExtension fileExtension: String) -> NSImage {
+        icon(fileExtension.lowercased(), UTType(filenameExtension: fileExtension) ?? .data)
+    }
+
+    private static func icon(_ key: String, _ type: UTType) -> NSImage {
         if let icon = cache[key] { return icon }
-        let type = node.isDirectory ? UTType.folder : UTType(filenameExtension: key) ?? .data
         let icon = NSWorkspace.shared.icon(for: type)
         cache[key] = icon
         return icon

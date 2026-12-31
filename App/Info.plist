@@ -120,7 +120,7 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Zip for Windows with Korobka</string>
+				<string>Compress to ZIP with Korobka</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>zipForWindows</string>
@@ -137,7 +137,7 @@
 			<key>NSMenuItem</key>
 			<dict>
 				<key>default</key>
-				<string>Pack with Korobka…</string>
+				<string>New Archive in Korobka…</string>
 			</dict>
 			<key>NSMessage</key>
 			<string>packWithKorobka</string>
@@ -152,9 +152,9 @@
 		</dict>
 	</array>
 	<key>NSDesktopFolderUsageDescription</key>
-	<string>Korobka reads the files you pack and saves results on your desktop.</string>
+	<string>Korobka reads the files you archive and saves results on your desktop.</string>
 	<key>NSDocumentsFolderUsageDescription</key>
-	<string>Korobka reads the files you pack and saves results in your documents.</string>
+	<string>Korobka reads the files you archive and saves results in your documents.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>Korobka opens archives in Downloads and unpacks them there.</string>
 	<key>NSRemovableVolumesUsageDescription</key>

@@ -7,11 +7,19 @@ set -uo pipefail
 [[ "${CI:-}" == true && "${CONFIGURATION:-}" == Debug ]] || exit 0
 
 shots="$SRCROOT/shots"
+rm -rf "$shots"
 mkdir -p "$shots"
-KOROBKA_SNAPSHOTS="$shots" "$BUILT_PRODUCTS_DIR/$EXECUTABLE_PATH" \
-  -AppleLanguages '(ru)' -AppleLocale ru_RU >"$shots/launch.log" 2>&1 &
+
+# Xcode signs the app after this phase, and unsigned code does not start on
+# Apple silicon. A signed copy does.
+copy="$(mktemp -d)/$FULL_PRODUCT_NAME"
+ditto "$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME" "$copy"
+codesign --force --deep --sign - "$copy" >"$shots/launch.log" 2>&1
+
+KOROBKA_SNAPSHOTS="$shots" "$copy/Contents/MacOS/$EXECUTABLE_NAME" \
+  -AppleLanguages '(ru)' -AppleLocale ru_RU >>"$shots/launch.log" 2>&1 &
 app=$!
-(sleep 180 && kill -9 "$app" 2>/dev/null) &
+(sleep 240 && kill -9 "$app" 2>/dev/null) &
 guard=$!
 if wait "$app"; then
   echo "Self-check passed"

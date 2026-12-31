@@ -5,21 +5,12 @@ import SwiftUI
 // What the core's enums are called on screen.
 
 extension ArchiveFormat {
-    var title: LocalizedStringKey {
+    var title: String {
         switch self {
         case .zip: "ZIP"
         case .sevenZip: "7Z"
         case .tarGzip: "TAR.GZ"
         case .rar: "RAR"
-        }
-    }
-
-    var detail: LocalizedStringKey {
-        switch self {
-        case .zip: "Opens anywhere"
-        case .sevenZip: "Smaller, hides file names"
-        case .tarGzip: "For Linux and servers"
-        case .rar: "When only RAR will do"
         }
     }
 }
@@ -66,9 +57,9 @@ extension CodePage {
 extension Work {
     var title: LocalizedStringKey {
         switch (kind, phase) {
-        case (.previewing, _): "Opening the file…"
+        case (.opening, _): "Opening the file…"
         case (_, .preparing): "Preparing…"
-        case (_, .packing): "Packing…"
+        case (_, .packing): "Creating the archive…"
         case (_, .checking): "Checking the archive…"
         case (_, .unpacking): "Unpacking…"
         }
@@ -90,6 +81,8 @@ extension ArchiveError {
         case .cannotRead: String(localized: "Cannot read a file")
         case .fileChanged: String(localized: "A file changed while it was being packed")
         case .nothingToPack: String(localized: "There is nothing inside")
+        case .nothingToProtect: String(localized: "There is nothing to protect with a password")
+        case .notProtected: String(localized: "The password did not work")
         case .duplicateNames: String(localized: "Two files have the same name")
         case .failed: String(localized: "Something went wrong")
         }
@@ -131,10 +124,17 @@ extension ArchiveError {
             String(localized: "Close the program that uses it and pack again. File: \(path)")
         case .nothingToPack:
             String(localized: "No files were found.")
+        case .nothingToProtect:
+            String(localized: "There are only empty folders here. A password protects files.")
+        case .notProtected:
+            String(
+                localized:
+                    "The finished archive opened without its password, so Korobka deleted it. Please report this on GitHub."
+            )
         case .duplicateNames(let name):
             String(
                 localized:
-                    "“\(name)” was added from two different folders. Rename one of them or turn off “Only for Mac”.")
+                    "“\(name)” was added from two different folders. Rename one of them.")
         case .failed(let message):
             message
         }

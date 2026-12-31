@@ -13,8 +13,8 @@ public struct PackedArchive: Sendable, Equatable {
     public let size: Int64
     public let originalSize: Int64
     public let fileCount: Int
-    /// The archive was read back in full and every checksum matched.
-    public let isTested: Bool
+    /// An attempt to open the archive without its password has failed.
+    public let isProtected: Bool
     /// For ZIP: what a Windows user could still trip over. Empty is good.
     public let remainingProblems: Set<ZipReport.Problem>
 }
@@ -30,19 +30,25 @@ public struct Packer: Sendable {
     /// - Parameters:
     ///   - sources: the files the plan was made from.
     ///   - name: archive name without an extension.
-    ///   - test: read the archive back before calling it done.
+    ///
+    /// The archive is read back in full before it gets its name. If it has a
+    /// password, it is also opened without one, and that has to fail.
     public func pack(
         _ plan: PackingPlan, sources: [URL], name: String, into folder: URL,
-        options: PackingOptions, test: Bool = true, progress: @escaping WorkProgress = { _, _ in }
+        options: PackingOptions, progress: @escaping WorkProgress = { _, _ in }
     ) async throws -> PackedArchive {
         guard !plan.items.isEmpty else { throw ArchiveError.nothingToPack }
+        // Formats encrypt the contents of files, and a folder has none.
+        if options.effectivePassword != nil, plan.fileCount == 0 { throw ArchiveError.nothingToProtect }
         progress(.preparing, EngineProgress())
 
         let output = try WorkFolder(besideResultIn: folder)
         defer { output.remove() }
 
         if options.audience == .macOnly { try rejectDuplicates(sources) }
-        if options.format == .rar, toolbox.rar == nil {
+        // Only the built-in writer goes by the plan; RARLAB's tool reads whole folders.
+        let isPartial = options.audience == .macOnly && !plan.excluded.isEmpty
+        if options.format == .rar, toolbox.rar == nil || isPartial {
             try await BlockingWork.run { work in
                 try RarWriter.write(plan.items, into: output.path, options: options, work: work) {
                     progress(.packing, $0)
@@ -54,17 +60,22 @@ public struct Packer: Sendable {
             defer { stage?.folder.remove() }
             let inputs = stage == nil ? sources.map { $0.path.trimmingSuffix("/") } : ["."]
             let work = output.path + "/archive." + options.format.fileExtension
-            try await create(work, inputs: inputs, in: stage?.folder.path, options: options) { progress(.packing, $0) }
+            let lists = isPartial ? try WorkFolder() : nil
+            defer { lists?.remove() }
+            let excluded = lists.map { $0.path + "/excluded.txt" }
+            if let excluded {
+                try Data(plan.excluded.joined(separator: "\n").utf8).write(to: URL(fileURLWithPath: excluded))
+            }
+            try await create(work, inputs: inputs, excluded: excluded, in: stage?.folder.path, options: options) {
+                progress(.packing, $0)
+            }
         }
 
         let parts = try partNames(in: output.path)
         guard let first = parts.first else { throw ArchiveError.failed("No archive was created") }
-        if test {
-            progress(.checking, EngineProgress(fraction: 0))
-            try await self.test(output.path + "/" + first, password: options.effectivePassword) {
-                progress(.checking, $0)
-            }
-        }
+        progress(.checking, EngineProgress(fraction: 0))
+        try await test(output.path + "/" + first, password: options.effectivePassword) { progress(.checking, $0) }
+        if options.effectivePassword != nil { try await confirmProtection(of: output.path + "/" + first) }
 
         let report =
             options.format == .zip && parts.count == 1
@@ -75,12 +86,18 @@ public struct Packer: Sendable {
             size: files.reduce(0) { $0 + (PosixFile.info($1.path, followingLinks: true)?.size ?? 0) },
             originalSize: plan.totalSize,
             fileCount: plan.fileCount,
-            isTested: test,
+            isProtected: options.effectivePassword != nil,
             remainingProblems: options.audience == .everyone ? report?.problems ?? [] : []
         )
     }
 
-    public func test(
+    /// The name an archive will get in this folder, where the wanted one may
+    /// already be taken.
+    public static func freeName(for name: String, format: ArchiveFormat, in folder: URL) -> String {
+        Placement.freeName(WindowsNames.fixed(name), suffixes: ["." + format.fileExtension], in: folder.path)
+    }
+
+    func test(
         _ archive: String, password: String?, onProgress: @escaping @Sendable (EngineProgress) -> Void = { _ in }
     ) async throws {
         let result = try await runner.run(
@@ -91,8 +108,25 @@ public struct Packer: Sendable {
         }
     }
 
+    /// Does what a stranger would do: opens the archive without a password.
+    func confirmProtection(of archive: String) async throws {
+        let contents: ArchiveContents
+        do {
+            contents = try await ArchiveReader(toolbox: toolbox).read(URL(fileURLWithPath: archive))
+        } catch ArchiveError.passwordRequired, ArchiveError.wrongPassword {
+            return  // Even the names are out of reach.
+        }
+        let files = contents.entries.filter { !$0.isDirectory && !$0.isLink }
+        guard !files.isEmpty, files.allSatisfy(\.isEncrypted) else { throw ArchiveError.notProtected }
+
+        let result = try await runner.run([
+            .init(executable: toolbox.engine, arguments: EngineCommand.test(archive))
+        ])
+        guard result.status != 0 else { throw ArchiveError.notProtected }
+    }
+
     private func create(
-        _ archive: String, inputs: [String], in folder: String?, options: PackingOptions,
+        _ archive: String, inputs: [String], excluded: String?, in folder: String?, options: PackingOptions,
         onProgress: @escaping ToolRunner.ProgressHandler
     ) async throws {
         let stages: [ToolRunner.Stage]
@@ -101,11 +135,14 @@ public struct Packer: Sendable {
             stages = [
                 .init(
                     executable: toolbox.engine,
-                    arguments: EngineCommand.pack(to: archive, inputs: inputs, options: options))
+                    arguments: EngineCommand.pack(
+                        to: archive, inputs: inputs, options: options, excluded: excluded))
             ]
         case .tarGzip:
             stages = [
-                .init(executable: toolbox.engine, arguments: EngineCommand.tarStream(inputs: inputs, options: options)),
+                .init(
+                    executable: toolbox.engine,
+                    arguments: EngineCommand.tarStream(inputs: inputs, options: options, excluded: excluded)),
                 .init(executable: toolbox.engine, arguments: EngineCommand.gzip(to: archive, level: options.level)),
             ]
         case .rar:

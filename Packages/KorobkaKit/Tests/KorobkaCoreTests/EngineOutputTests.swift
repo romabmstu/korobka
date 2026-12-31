@@ -118,7 +118,7 @@ import Testing
         let passwords = Set((0..<200).map { _ in PasswordGenerator.make() })
         #expect(passwords.count == 200)
         for password in passwords {
-            #expect(password.count == 23)
+            #expect(password.count == 17)
             #expect(PasswordCheck.check(password, for: .zip) == .fine)
         }
     }

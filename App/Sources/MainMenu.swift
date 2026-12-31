@@ -8,6 +8,7 @@ enum MainMenu {
         main.addItem(submenu("Korobka", appMenu(target)))
         main.addItem(submenu(String(localized: "File"), fileMenu(target)))
         main.addItem(submenu(String(localized: "Edit"), editMenu()))
+        main.addItem(submenu(String(localized: "Archive"), archiveMenu()))
         let windows = windowMenu()
         main.addItem(submenu(String(localized: "Window"), windows))
         NSApp.windowsMenu = windows
@@ -63,7 +64,26 @@ enum MainMenu {
         menu.addItem(withTitle: String(localized: "Paste"), action: #selector(NSText.paste(_:)), keyEquivalent: "v")
         menu.addItem(
             withTitle: String(localized: "Select All"), action: #selector(NSText.selectAll(_:)), keyEquivalent: "a")
+        menu.addItem(.separator())
+        command(String(localized: "Find a File"), #selector(SessionWindowController.findFile), "f", to: menu)
         return menu
+    }
+
+    /// Commands for the front window; they find it through the responder chain.
+    private static func archiveMenu() -> NSMenu {
+        let menu = NSMenu()
+        command(String(localized: "Create Archive"), #selector(SessionWindowController.createArchive), "s", to: menu)
+        command(String(localized: "Add Files…"), #selector(SessionWindowController.addFiles), "O", to: menu)
+        menu.addItem(.separator())
+        command(String(localized: "Unpack All"), #selector(SessionWindowController.unpackAll), "u", to: menu)
+        command(String(localized: "Unpack Selected"), #selector(SessionWindowController.unpackSelected), "U", to: menu)
+        menu.addItem(.separator())
+        command(String(localized: "Show in Finder"), #selector(SessionWindowController.showInFinder), "R", to: menu)
+        return menu
+    }
+
+    private static func command(_ title: String, _ action: Selector, _ key: String, to menu: NSMenu) {
+        menu.addItem(withTitle: title, action: action, keyEquivalent: key)
     }
 
     private static func windowMenu() -> NSMenu {

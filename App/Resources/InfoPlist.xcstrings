@@ -6,13 +6,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Korobka reads the files you pack and saves results on your desktop."
+            "value": "Korobka reads the files you archive and saves results on your desktop."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Korobka читает файлы, которые вы упаковываете, и сохраняет результат на рабочем столе."
+            "value": "Korobka читает файлы, которые вы архивируете, и сохраняет результат на рабочем столе."
           }
         }
       }
@@ -22,13 +22,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Korobka reads the files you pack and saves results in your documents."
+            "value": "Korobka reads the files you archive and saves results in your documents."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Korobka читает файлы, которые вы упаковываете, и сохраняет результат в документах."
+            "value": "Korobka читает файлы, которые вы архивируете, и сохраняет результат в документах."
           }
         }
       }

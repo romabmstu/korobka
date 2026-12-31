@@ -4,11 +4,11 @@ public enum PasswordGenerator {
     /// No look-alikes (0/O, 1/l/I): people retype these from a phone screen.
     private static let alphabet = Array("ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789")
 
-    /// Four groups of five characters, about 116 bits. ASCII only, because
+    /// Three groups of five characters, about 87 bits. ASCII only, because
     /// ZIP has no agreed encoding for anything else.
     public static func make() -> String {
         var generator = SystemRandomNumberGenerator()
-        return (0..<4)
+        return (0..<3)
             .map { _ in String((0..<5).map { _ in alphabet.randomElement(using: &generator)! }) }
             .joined(separator: "-")
     }

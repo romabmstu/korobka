@@ -110,7 +110,6 @@ final class Scratch {
 
         let archive = try await pack([source])
         #expect(archive.files.map(\.lastPathComponent) == ["Архив.zip"])
-        #expect(archive.isTested)
         #expect(archive.remainingProblems.isEmpty)
         #expect(archive.fileCount == 3)
 
@@ -170,7 +169,7 @@ final class Scratch {
         try PosixFile.makeLink(at: scratch.url.path + "/App.app/Contents/Versions/Current", to: "A")
         let source = scratch.url.appendingPathComponent("App.app")
         let plan = try PackingPlanner.plan(for: [source], audience: .macOnly)
-        #expect(plan.containsApplication)
+        #expect(plan.isMacSoftware)
 
         let archive = try await pack([source], options: .init(audience: .macOnly))
         let target = try scratch.folder("out")
@@ -214,6 +213,69 @@ final class Scratch {
         #expect(contents.entries.map(\.path) == ["секрет.txt"])
     }
 
+    /// An empty folder cannot be encrypted: the archive would open for anyone.
+    @Test(arguments: [ArchiveFormat.zip, .sevenZip, .rar])
+    func emptyFolderCannotHavePassword(_ format: ArchiveFormat) async throws {
+        let folder = try scratch.folder("Новая папка")
+        await #expect(throws: ArchiveError.nothingToProtect) {
+            try await pack([folder], options: .init(format: format, password: "Correct-Horse-1"))
+        }
+        #expect(scratch.names() == ["Новая папка"])
+
+        let open = try await pack([folder])
+        #expect(!open.isProtected)
+    }
+
+    /// Every combination on offer really stays shut, empty files included.
+    @Test(arguments: [
+        PackingOptions(format: .zip, password: "Correct-Horse-1", zipProtection: .aes256),
+        PackingOptions(format: .zip, password: "Correct-Horse-1", zipProtection: .zipCrypto),
+        PackingOptions(format: .sevenZip, password: "Correct-Horse-1"),
+        PackingOptions(format: .rar, password: "Correct-Horse-1"),
+    ])
+    func protectionIsConfirmed(_ options: PackingOptions) async throws {
+        try scratch.write("Папка/пустой.txt", "")
+        try scratch.write("Папка/секрет.txt", "тайна")
+        let source = scratch.url.appendingPathComponent("Папка")
+        #expect(try await pack([source], options: options).isProtected)
+    }
+
+    @Test func unprotectedArchiveIsNoticed() async throws {
+        let archive = try await pack([try scratch.write("открытка.txt")])
+        await #expect(throws: ArchiveError.notProtected) {
+            try await Packer(toolbox: toolbox).confirmProtection(of: archive.files[0].path)
+        }
+    }
+
+    // MARK: Leaving files out
+
+    @Test(arguments: ArchiveFormat.allCases, [Audience.everyone, .macOnly])
+    func excludedFilesStayOut(_ format: ArchiveFormat, _ audience: Audience) async throws {
+        try scratch.write("Папка/нужный.txt")
+        try scratch.write("Папка/лишний?.txt")
+        try scratch.write("Папка/Лишнее/ещё.txt")
+        try scratch.write("Папка/Нужное/лишний?.txt")
+        let source = scratch.url.appendingPathComponent("Папка")
+        let plan = try PackingPlanner.plan(
+            for: [source], audience: audience,
+            excluding: [source.path + "/лишний?.txt", source.path + "/Лишнее"])
+        let archive = try await Packer(toolbox: Toolbox(engine: toolbox.engine)).pack(
+            plan, sources: [source], name: "Архив", into: scratch.url,
+            options: .init(format: format, audience: audience))
+        let contents = try await ArchiveReader(toolbox: toolbox).read(archive.files[0])
+        let kept = audience == .everyone ? "Папка/Нужное/лишний_.txt" : "Папка/Нужное/лишний?.txt"
+        #expect(Set(contents.entries.filter { !$0.isDirectory }.map(\.path)) == ["Папка/нужный.txt", kept])
+        #expect(scratch.names("Папка").count == 4)
+    }
+
+    @Test func audienceFollowsTheContent() throws {
+        try scratch.write("App.app/Contents/Info.plist")
+        try scratch.write("Проект/build/deep/Tool.app/Contents/Info.plist")
+        let app = scratch.url.appendingPathComponent("App.app")
+        #expect(try PackingPlanner.plan(for: [app]).audience == .macOnly)
+        #expect(try PackingPlanner.plan(for: [scratch.url.appendingPathComponent("Проект")]).audience == .everyone)
+    }
+
     // MARK: RAR
 
     /// Without RARLAB's tool, whatever is installed on this machine.
@@ -238,7 +300,7 @@ final class Scratch {
 
         let archive = try await packRar([source], options: .init(password: password))
         #expect(archive.files.map(\.lastPathComponent) == ["Архив.rar"])
-        #expect(archive.isTested)
+        #expect(archive.isProtected == (password != nil))
 
         let reader = ArchiveReader(toolbox: toolbox)
         let target = try scratch.folder("out")
@@ -395,7 +457,8 @@ final class Scratch {
         let contents = try await ArchiveReader(toolbox: toolbox).read(archive)
         #expect(contents.windowsReport?.problems.contains(.unmarkedNames) == true)
         let repaired = try await Extractor(toolbox: toolbox).repack(
-            archive, contents: contents, password: nil, name: "сломанный (Windows)", options: .init())
+            archive, contents: contents, password: nil, name: "сломанный (Windows)", into: scratch.url, options: .init()
+        )
         let report = try #require(ZipReport.read(repaired.files[0]))
         #expect(report.problems.isEmpty)
         #expect(report.unmarkedNames.isEmpty)

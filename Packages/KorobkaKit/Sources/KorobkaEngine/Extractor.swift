@@ -56,7 +56,8 @@ public struct Extractor: Sendable {
 
     /// Unpacks into a temporary folder and packs again for Windows.
     public func repack(
-        _ archive: URL, contents: ArchiveContents, password: String?, name: String, options: PackingOptions,
+        _ archive: URL, contents: ArchiveContents, password: String?, name: String, into folder: URL,
+        options: PackingOptions,
         progress: @escaping WorkProgress = { _, _ in }
     ) async throws -> PackedArchive {
         let work = try WorkFolder()
@@ -70,8 +71,7 @@ public struct Extractor: Sendable {
         }
         let plan = try PackingPlanner.plan(for: sources, audience: options.audience)
         return try await Packer(toolbox: toolbox).pack(
-            plan, sources: sources, name: name, into: archive.deletingLastPathComponent(), options: options,
-            progress: progress)
+            plan, sources: sources, name: name, into: folder, options: options, progress: progress)
     }
 
     private struct Outcome {

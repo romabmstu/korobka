@@ -12,7 +12,11 @@ public enum EngineCommand {
     }
 
     /// Packs the current folder (`.`) or the given absolute paths.
-    public static func pack(to output: String, inputs: [String], options: PackingOptions) -> [String] {
+    ///
+    /// - Parameter excluded: a file listing paths inside the archive to leave out.
+    public static func pack(
+        to output: String, inputs: [String], options: PackingOptions, excluded: String? = nil
+    ) -> [String] {
         var arguments = ["a", options.format == .zip ? "-tzip" : "-t7z"] + common(progressOn: 1)
         arguments.append(level(options.level))
         if options.format == .zip {
@@ -30,15 +34,14 @@ public enum EngineCommand {
         if let volume = options.effectiveVolumeSize { arguments.append("-v\(volume.rawValue)b") }
         if options.audience == .macOnly { arguments += ["-snl"] + junkFilters }
         // Names are taken literally: "*" and "?" in them are not patterns.
-        arguments += ["-spd", "--", output]
-        return arguments + inputs
+        return arguments + ["-spd"] + exclusion(excluded) + ["--", output] + inputs
     }
 
     /// First half of a `.tar.gz`: a tar stream on standard output.
-    public static func tarStream(inputs: [String], options: PackingOptions) -> [String] {
+    public static func tarStream(inputs: [String], options: PackingOptions, excluded: String? = nil) -> [String] {
         var arguments = ["a", "-ttar", "-so"] + common(progressOn: 2)
         if options.audience == .macOnly { arguments += ["-snl"] + junkFilters }
-        return arguments + ["-spd", "--", "archive.tar"] + inputs
+        return arguments + ["-spd"] + exclusion(excluded) + ["--", "archive.tar"] + inputs
     }
 
     /// Second half of a `.tar.gz`.
@@ -84,6 +87,10 @@ public enum EngineCommand {
 
     public static func extractTarStream(to folder: String, listFile: String?) -> [String] {
         ["x", "-y", "-sccUTF-8", "-scsUTF-8", "-bsp0", "-si", "-ttar", "-spod", "-o" + folder] + selection(listFile)
+    }
+
+    private static func exclusion(_ listFile: String?) -> [String] {
+        listFile.map { ["-x@" + $0] } ?? []
     }
 
     private static let junkFilters = ["-xr!.DS_Store", "-xr!__MACOSX"]

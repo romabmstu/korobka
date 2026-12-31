@@ -4,18 +4,33 @@ import KorobkaCore
 /// Walks the chosen files and decides what goes into the archive.
 public struct PackingPlanner {
     private let audience: Audience
-    private var plan = PackingPlan()
+    /// Paths on disk the user took out of the archive.
+    private let excluded: Set<String>
+    private var plan: PackingPlan
     /// Folders already taken, so links cannot send the walk in circles or pull
     /// the same folder in again and again.
     private var visitedFolders: Set<PosixFile.Identity> = []
 
-    private init(audience: Audience) {
+    private init(audience: Audience, excluded: Set<String>) {
         self.audience = audience
+        self.excluded = excluded
+        plan = PackingPlan(audience: audience)
+    }
+
+    /// Chooses the audience by what is inside: Mac applications break without
+    /// their links, everything else has to survive the trip to Windows.
+    public static func plan(for sources: [URL], excluding excluded: Set<String> = []) throws -> PackingPlan {
+        let plan = try plan(for: sources, audience: .everyone, excluding: excluded)
+        return plan.isMacSoftware ? try Self.plan(for: sources, audience: .macOnly, excluding: excluded) : plan
     }
 
     /// Reads the disk; call it off the main actor.
-    public static func plan(for sources: [URL], audience: Audience) throws -> PackingPlan {
-        var planner = PackingPlanner(audience: audience)
+    ///
+    /// - Parameter excluded: paths on disk to leave out.
+    public static func plan(
+        for sources: [URL], audience: Audience, excluding excluded: Set<String> = []
+    ) throws -> PackingPlan {
+        var planner = PackingPlanner(audience: audience, excluded: excluded)
         var taken: Set<String> = []
         for source in sources {
             try planner.add(source.path.trimmingSuffix("/"), name: source.lastPathComponent, under: "", taken: &taken)
@@ -25,6 +40,10 @@ public struct PackingPlanner {
 
     private mutating func add(_ path: String, name: String, under parent: String, taken: inout Set<String>) throws {
         try Task.checkCancellation()
+        guard !excluded.contains(path) else {
+            plan.excluded.append(parent.isEmpty ? name : parent + "/" + name)
+            return
+        }
         guard let own = PosixFile.info(path, followingLinks: false) else {
             plan.unreadable.append(path)
             return
@@ -69,7 +88,9 @@ public struct PackingPlanner {
             plan.unreadable.append(path)
             return
         }
-        if name.lowercased().hasSuffix(".app"), names.contains("Contents") { plan.containsApplication = true }
+        if name.lowercased().hasSuffix(".app"), names.contains("Contents"), !parent.contains("/") {
+            plan.isMacSoftware = true
+        }
         plan.items.append(.init(source: path, path: archivePath, isDirectory: true, size: 0, modified: info.modified))
         var takenInside: Set<String> = []
         for child in names.sorted() {
@@ -96,7 +117,9 @@ public struct PackingPlanner {
         }
         if !issues.isEmpty {
             plan.renames.append(
-                .init(id: plan.renames.count, original: name, fixed: candidate, issues: issues))
+                .init(
+                    id: plan.renames.count, path: parent.isEmpty ? candidate : parent + "/" + candidate,
+                    original: name, fixed: candidate, issues: issues))
         }
         return candidate
     }

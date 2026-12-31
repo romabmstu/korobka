@@ -20,7 +20,7 @@ final class Preferences {
     private let defaults: UserDefaults
 
     var openAction: OpenAction { didSet { defaults.set(openAction.rawValue, forKey: Key.openAction) } }
-    var testsArchives: Bool { didSet { defaults.set(testsArchives, forKey: Key.testsArchives) } }
+    /// Show unpacked files in the Finder.
     var revealsResult: Bool { didSet { defaults.set(revealsResult, forKey: Key.revealsResult) } }
     var trashesUnpacked: Bool { didSet { defaults.set(trashesUnpacked, forKey: Key.trashesUnpacked) } }
 
@@ -30,7 +30,6 @@ final class Preferences {
             defaults.set(packing.format.rawValue, forKey: Key.format)
             defaults.set(packing.level.rawValue, forKey: Key.level)
             defaults.set(packing.zipProtection.rawValue, forKey: Key.zipProtection)
-            defaults.set(packing.hidesNames, forKey: Key.hidesNames)
         }
     }
 
@@ -43,14 +42,12 @@ final class Preferences {
             defaults.object(forKey: key) as? Bool ?? fallback
         }
         openAction = stored(Key.openAction, .show)
-        testsArchives = flag(Key.testsArchives, true)
-        revealsResult = flag(Key.revealsResult, false)
+        revealsResult = flag(Key.revealsResult, true)
         trashesUnpacked = flag(Key.trashesUnpacked, false)
         packing = PackingOptions(
             format: stored(Key.format, .zip),
             level: stored(Key.level, .normal),
-            zipProtection: stored(Key.zipProtection, .aes256),
-            hidesNames: flag(Key.hidesNames, true)
+            zipProtection: stored(Key.zipProtection, .aes256)
         )
     }
 
@@ -69,12 +66,10 @@ final class Preferences {
 
     private enum Key {
         static let openAction = "openAction"
-        static let testsArchives = "testsArchives"
         static let revealsResult = "revealsResult"
         static let trashesUnpacked = "trashesUnpacked"
         static let format = "format"
         static let level = "level"
         static let zipProtection = "zipProtection"
-        static let hidesNames = "hidesNames"
     }
 }

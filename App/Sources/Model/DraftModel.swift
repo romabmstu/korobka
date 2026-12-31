@@ -3,24 +3,25 @@ import KorobkaCore
 import KorobkaEngine
 import Observation
 
-/// Files on their way into an archive.
+/// An archive that does not exist yet: chosen files and how to pack them.
 @MainActor
 @Observable
-final class PackModel {
+final class DraftModel {
     private(set) var sources: [URL]
     /// Archive name without an extension.
     var name: String
     var folder: URL
-    var options: PackingOptions {
-        didSet { if options.audience != oldValue.audience { replan() } }
-    }
+    var options: PackingOptions
     var usesPassword = false
     var password = ""
+    var selection: Set<String> = []
     /// RARLAB's own tool is installed; without it RAR archives only store files.
     let compressesRar: Bool
 
     /// `nil` while the files are being looked through.
     private(set) var plan: PackingPlan?
+    private(set) var files = FileTree()
+    private var excluded: Set<String> = []
     private var planning: Task<Void, Never>?
     /// Stops following the files once the name was typed by hand.
     @ObservationIgnored private var suggestedName: String
@@ -36,38 +37,67 @@ final class PackModel {
         replan()
     }
 
+    // MARK: Options
+
     /// What will really be used: the password counts only while its switch is on.
     var effectiveOptions: PackingOptions {
         var options = options
-        options.password = usesPassword ? password : nil
+        options.password = isEncrypted ? password : nil
+        options.hidesNames = true
+        options.audience = plan?.audience ?? .everyone
         return options
     }
+
+    var isEncrypted: Bool { usesPassword && options.format.supportsPassword }
 
     /// Files go into the archive as they are, whatever the compression setting says.
     var storesOnly: Bool { options.format == .rar && !compressesRar }
 
-    var isMacOnly: Bool {
-        get { options.audience == .macOnly }
-        set { options.audience = newValue ? .macOnly : .everyone }
-    }
-
     var passwordCheck: PasswordCheck { PasswordCheck.check(password, for: options.format) }
 
-    var canPack: Bool {
-        guard let plan, plan.fileCount > 0 || !plan.items.isEmpty else { return false }
-        guard !name.trimmingCharacters(in: .whitespaces).isEmpty else { return false }
-        guard usesPassword, options.format.supportsPassword else { return true }
-        return !password.isEmpty && passwordCheck.isUsable
+    /// Folders alone: there is nothing a password could hide.
+    var hasNothingToEncrypt: Bool { plan.map { $0.fileCount == 0 } ?? false }
+
+    var canCreate: Bool {
+        guard let plan, !plan.items.isEmpty, !trimmedName.isEmpty else { return false }
+        guard isEncrypted else { return true }
+        return !password.isEmpty && passwordCheck.isUsable && !hasNothingToEncrypt
     }
 
+    var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
+
+    /// Set when the chosen name is taken and the archive will get another one.
+    var alternativeName: String? {
+        let wanted = trimmedName
+        guard !wanted.isEmpty else { return nil }
+        let name = Packer.freeName(for: wanted, format: options.format, in: folder)
+        return name == wanted ? nil : name + "." + options.format.fileExtension
+    }
+
+    // MARK: Files
+
     func add(_ urls: [URL]) {
+        // Adding a file back also undoes its removal.
+        let added = Set(urls.map(\.path))
+        excluded = excluded.filter { path in !added.contains(path) }
         sources = Self.unique(sources + urls)
         followSources()
     }
 
-    func remove(_ url: URL) {
-        sources.removeAll { $0 == url }
+    func remove(_ paths: Set<String>) {
+        guard let plan else { return }
+        var top: Set<String> = []
+        for item in plan.items where paths.contains(item.path) {
+            if item.path.contains("/") { excluded.insert(item.source) } else { top.insert(item.source) }
+        }
+        sources.removeAll { top.contains($0.path) || top.contains($0.standardizedFileURL.path) }
+        selection = []
         followSources()
+    }
+
+    /// The file on disk behind a row.
+    func source(of path: String) -> URL? {
+        plan?.items.first { $0.path == path }.map { URL(fileURLWithPath: $0.source) }
     }
 
     private func followSources() {
@@ -80,22 +110,27 @@ final class PackModel {
 
     private func replan() {
         planning?.cancel()
+        // The old list stays on screen until the new one is ready.
         plan = nil
         let sources = sources
-        let audience = options.audience
+        let excluded = excluded
         planning = Task { [weak self] in
             let work = Task.detached(priority: .userInitiated) {
-                try PackingPlanner.plan(for: sources, audience: audience)
+                let plan = try PackingPlanner.plan(for: sources, excluding: excluded)
+                return (plan, FileTree(plan))
             }
             let result = await withTaskCancellationHandler {
                 try? await work.value
             } onCancel: {
                 work.cancel()
             }
-            guard !Task.isCancelled else { return }
-            self?.plan = result ?? PackingPlan()
+            guard !Task.isCancelled, let self else { return }
+            self.plan = result?.0 ?? PackingPlan()
+            files = result?.1 ?? FileTree()
         }
     }
+
+    // MARK: Suggestions
 
     private static func unique(_ urls: [URL]) -> [URL] {
         var seen: Set<String> = []
