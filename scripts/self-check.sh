@@ -17,18 +17,28 @@ ditto "$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME" "$copy"
 codesign --force --deep --sign - "$copy" >"$shots/launch.log" 2>&1
 
 # Through LaunchServices, so that the app becomes active and its windows look
-# the way people see them.
-open -n -W --env KOROBKA_SNAPSHOTS="$shots" --stderr "$shots/launch.log" "$copy" \
-  --args -AppleLanguages '(ru)' -AppleLocale ru_RU &
-opener=$!
-(sleep 240 && pkill -9 -f "$copy") >/dev/null 2>&1 &
-guard=$!
-wait "$opener"
-kill "$guard" 2>/dev/null
+# the way people see them. The app may not record the screen, but this shell
+# may: the app leaves the number of a window in <name>.window and waits.
+open -n --env KOROBKA_SNAPSHOTS="$shots" --env KOROBKA_CAMERA=1 --stderr "$shots/launch.log" "$copy" \
+  --args -AppleLanguages '(ru)' -AppleLocale ru_RU
 
-if [[ "$(tail -n 1 "$shots/log.txt" 2>/dev/null)" == finished ]]; then
+result=
+deadline=$((SECONDS + 240))
+while ((SECONDS < deadline)); do
+  for request in "$shots"/*.window; do
+    [[ -e "$request" ]] || continue
+    screencapture -x -o -l"$(cat "$request")" "${request%.window}.png"
+    rm -f "$request"
+  done
+  result="$(tail -n 1 "$shots/log.txt" 2>/dev/null)"
+  [[ "$result" == finished || "$result" == failed:* ]] && break
+  sleep 0.2
+done
+pkill -9 -f "$copy"
+
+if [[ "$result" == finished ]]; then
   echo "Self-check passed"
 else
-  echo "warning: self-check failed: $(tail -n 1 "$shots/log.txt" 2>/dev/null)"
+  echo "warning: self-check failed: ${result:-the app did not start}"
 fi
 exit 0

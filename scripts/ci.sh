@@ -49,15 +49,10 @@ verify() {
 # Real windows and real files: packs, opens and repairs an archive, takes a
 # picture of every screen.
 walk() {
-  KOROBKA_SNAPSHOTS="$PWD/report" "$products/Debug/Korobka.app/Contents/MacOS/Korobka" \
-    -AppleLanguages '(ru)' -AppleLocale ru_RU &
-  local pid=$! status=0
-  (sleep 180; kill -9 "$pid" 2>/dev/null) &
-  local guard=$!
-  wait "$pid" || status=$?
-  kill "$guard" 2>/dev/null || true
-  cat report/log.txt || true
-  return "$status"
+  # The build phase has already done it; what is left is to look at the result.
+  cp -R shots/. report/
+  cat report/log.txt
+  [[ "$(tail -n 1 report/log.txt)" == finished ]]
 }
 
 # Logs need a sign-in; annotations are visible to everyone.

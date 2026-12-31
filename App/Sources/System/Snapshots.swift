@@ -256,6 +256,13 @@
             let window = other ?? controller.window
             try await Task.sleep(for: .milliseconds(900))
             let path = output.appending(path: name + ".png")
+            if ProcessInfo.processInfo.environment["KOROBKA_CAMERA"] != nil {
+                // The script that started the app takes the picture.
+                let request = output.appending(path: name + ".window")
+                try String(window.windowNumber).write(to: request, atomically: true, encoding: .utf8)
+                try await wait { !FileManager.default.fileExists(atPath: request.path) }
+                if FileManager.default.fileExists(atPath: path.path) { return }
+            }
             let tool = Process()
             tool.executableURL = URL(filePath: "/usr/sbin/screencapture")
             tool.arguments = ["-x", "-o", "-l\(window.windowNumber)", path.path]
