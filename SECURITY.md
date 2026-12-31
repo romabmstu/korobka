@@ -22,6 +22,8 @@ An archive from the Internet is untrusted input, and a password is a secret. Kor
 
 **RAR encryption.** Korobka writes RAR 5.0 itself and uses Apple's CommonCrypto: AES-256 in CBC mode, a key made by PBKDF2 with HMAC-SHA256 and 32768 rounds, a random salt per archive and a random initialization vector per file and header.
 
+**The Finder menu has almost no rights.** It runs in a sandboxed extension that cannot read your files. It leaves the chosen command in one private folder and opens a link to it. Such a link does nothing without the command, so a web page cannot make Korobka do anything.
+
 **Pinned engine.** 7-Zip is built from its official source at a fixed commit with one [small patch](Vendor/7zip). There are no package-manager dependencies. GitHub Actions are pinned to commit SHAs. Releases carry a SHA-256 checksum and a build provenance attestation.
 
 **No network.** Korobka makes no network requests.

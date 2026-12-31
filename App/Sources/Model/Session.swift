@@ -75,12 +75,13 @@ final class Session {
         screen = .draft(DraftModel(sources: urls, options: preferences.packing, compressesRar: toolbox.rar != nil))
     }
 
-    /// "Compress to ZIP" from the Finder: no questions asked.
+    /// "Compress to ZIP" from the Finder: no questions asked, and the result
+    /// appears where the files are.
     func zipAtOnce(_ urls: [URL]) {
         guard work == nil, !urls.isEmpty else { return }
         let draft = DraftModel(sources: urls, options: PackingOptions())
         screen = .draft(draft)
-        create(draft, options: PackingOptions(), plan: nil)
+        create(draft, options: PackingOptions(), plan: nil, closingWindow: true)
     }
 
     private func openArchive(_ url: URL, unpackingAtOnce: Bool) {
@@ -125,7 +126,9 @@ final class Session {
         create(draft, options: draft.effectiveOptions, plan: plan)
     }
 
-    private func create(_ draft: DraftModel, options: PackingOptions, plan ready: PackingPlan?) {
+    private func create(
+        _ draft: DraftModel, options: PackingOptions, plan ready: PackingPlan?, closingWindow: Bool = false
+    ) {
         let sources = draft.sources
         let name = draft.trimmedName
         let folder = draft.folder
@@ -138,6 +141,11 @@ final class Session {
                 plan, sources: sources, name: name, into: folder, options: options, progress: report)
             return try await Self.readBack(archive, password: options.effectivePassword, toolbox: toolbox)
         } then: { [weak self] in
+            if closingWindow {
+                NSWorkspace.shared.activateFileViewerSelecting($0.archive.files)
+                self?.closeWindow()
+                return
+            }
             let isGenerated = options.effectivePassword.map { $0 == draft.generatedPassword } ?? false
             self?.show($0, isPasswordGenerated: isGenerated)
             self?.previousDraft = draft
@@ -323,7 +331,9 @@ final class Session {
                 archive?.acceptPassword()
                 finish(result)
                 // Long jobs end while the user is elsewhere.
-                if !NSApp.isActive { NSApp.requestUserAttention(.informationalRequest) }
+                if !NSApp.isActive, !NSApp.windows.allSatisfy({ !$0.isVisible }) {
+                    NSApp.requestUserAttention(.informationalRequest)
+                }
             } catch is CancellationError {
                 // Back to where it started; nothing was left on disk.
             } catch let error as ArchiveError {

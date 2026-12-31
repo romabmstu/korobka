@@ -39,6 +39,7 @@ targets:
         product: KorobkaCore
       - package: KorobkaKit
         product: KorobkaEngine
+      - target: KorobkaFinder
     settings:
       base:
         PRODUCT_NAME: Korobka
@@ -54,6 +55,29 @@ targets:
       - name: Self-check on CI
         path: scripts/self-check.sh
         basedOnDependencyAnalysis: false
+
+  # Items in the Finder's context menu.
+  KorobkaFinder:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Finder
+        excludes: [Info.plist, KorobkaFinder.entitlements]
+    dependencies:
+      - package: KorobkaKit
+        product: KorobkaCore
+      - sdk: FinderSync.framework
+    settings:
+      base:
+        PRODUCT_NAME: KorobkaFinder
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.romabmstu.Korobka.Finder
+        INFOPLIST_FILE: Finder/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Finder/KorobkaFinder.entitlements
+        GENERATE_INFOPLIST_FILE: NO
+        SKIP_INSTALL: YES
+        # The Finder calls it the old way, without Swift 6 annotations.
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
 
 schemes:
   Korobka:

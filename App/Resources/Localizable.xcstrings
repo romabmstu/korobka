@@ -391,6 +391,16 @@
         }
       }
     },
+    "Add Korobka to the Right-Click Menu…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Добавить Korobka в меню правой кнопки…"
+          }
+        }
+      }
+    },
     "After unpacking": {
       "localizations": {
         "ru": {
@@ -1151,6 +1161,16 @@
         }
       }
     },
+    "On": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включено"
+          }
+        }
+      }
+    },
     "On Windows, the file names in this archive turn into gibberish.": {
       "localizations": {
         "ru": {
@@ -1177,6 +1197,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Файл открывается…"
+          }
+        }
+      }
+    },
+    "Opens System Settings. Turn on Korobka there.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откроются Системные настройки. Включите там Korobka."
           }
         }
       }
@@ -1307,6 +1337,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Убрать из списка"
+          }
+        }
+      }
+    },
+    "Right-click menu in Finder": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Меню правой кнопки в Finder"
           }
         }
       }
@@ -1737,6 +1777,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Такой архив не поддерживается"
+          }
+        }
+      }
+    },
+    "Turn On…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Включить…"
           }
         }
       }

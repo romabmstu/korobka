@@ -11,9 +11,12 @@ work="$(mktemp -d)"
 trap 'rm -rf "${work:?}"' EXIT
 
 codesign --verify --deep --strict "$app"
-for binary in Korobka 7zz; do
-  lipo "$app/Contents/MacOS/$binary" -verify_arch arm64 x86_64
+extension="$app/Contents/PlugIns/KorobkaFinder.appex"
+for binary in "$app/Contents/MacOS/Korobka" "$app/Contents/MacOS/7zz" "$extension/Contents/MacOS/KorobkaFinder"; do
+  lipo "$binary" -verify_arch arm64 x86_64
 done
+# Without a sandbox macOS silently ignores the Finder menu.
+[[ "$(codesign -d --entitlements - "$extension" 2>/dev/null)" == *app-sandbox* ]]
 
 # A window with a picture and an arrow. Pinned, with its dependencies.
 designed() {

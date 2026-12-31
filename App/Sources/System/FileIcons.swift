@@ -16,8 +16,10 @@ enum FileIcons {
         return icon("/" + fileExtension.lowercased(), package.flatMap { $0.isDeclared ? $0 : nil } ?? .folder)
     }
 
-    static func icon(forExtension fileExtension: String) -> NSImage {
-        icon(fileExtension.lowercased(), UTType(filenameExtension: fileExtension) ?? .data)
+    static func icon(forExtension fullExtension: String) -> NSImage {
+        // The system knows "gz" but not "tar.gz".
+        let fileExtension = fullExtension.split(separator: ".").last.map(String.init) ?? ""
+        return icon(fileExtension.lowercased(), UTType(filenameExtension: fileExtension) ?? .data)
     }
 
     private static func icon(_ key: String, _ type: UTType) -> NSImage {

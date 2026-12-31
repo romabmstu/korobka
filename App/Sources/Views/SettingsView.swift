@@ -3,6 +3,7 @@ import SwiftUI
 struct SettingsView: View {
     @Bindable var preferences: Preferences
     @State private var defaultApp = DefaultApp()
+    @State private var finderMenu = FinderMenuStatus()
 
     var body: some View {
         Form {
@@ -12,6 +13,14 @@ struct SettingsView: View {
                         Text(verbatim: "Korobka")
                     } else {
                         Button("Use Korobka") { Task { await defaultApp.makeKorobkaDefault() } }
+                    }
+                }
+                LabeledContent("Right-click menu in Finder") {
+                    if finderMenu.isEnabled {
+                        Text("On")
+                    } else {
+                        Button("Turn On…") { finderMenu.showSwitch() }
+                            .help("Opens System Settings. Turn on Korobka there.")
                     }
                 }
                 Picker("Double-clicking an archive", selection: $preferences.openAction) {
@@ -27,6 +36,12 @@ struct SettingsView: View {
         .formStyle(.grouped)
         .frame(width: 460)
         .fixedSize(horizontal: false, vertical: true)
-        .onAppear { defaultApp.refresh() }
+        .onAppear { refresh() }
+        .followsActivation { refresh() }
+    }
+
+    private func refresh() {
+        defaultApp.refresh()
+        finderMenu.refresh()
     }
 }

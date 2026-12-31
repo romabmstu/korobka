@@ -48,6 +48,24 @@ private struct StartView: View {
             Button("Choose…") { FilePanels.chooseAnything { session.open($0) } }
                 .controlSize(.large)
         }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .overlay(alignment: .bottom) { FinderMenuOffer().padding(20) }
+    }
+}
+
+/// Shown until the items in the Finder's context menu are switched on.
+private struct FinderMenuOffer: View {
+    @State private var menu = FinderMenuStatus()
+
+    var body: some View {
+        Group {
+            if !menu.isEnabled {
+                Button("Add Korobka to the Right-Click Menu…") { menu.showSwitch() }
+                    .buttonStyle(.link)
+                    .help("Opens System Settings. Turn on Korobka there.")
+            }
+        }
+        .followsActivation { menu.refresh() }
     }
 }
 

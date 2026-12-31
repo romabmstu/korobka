@@ -14,7 +14,16 @@ mkdir -p "$shots"
 # Apple silicon. A signed copy does.
 copy="$(mktemp -d)/$FULL_PRODUCT_NAME"
 ditto "$BUILT_PRODUCTS_DIR/$FULL_PRODUCT_NAME" "$copy"
-codesign --force --deep --sign - "$copy" >"$shots/launch.log" 2>&1
+codesign --force --deep --preserve-metadata=entitlements --sign - "$copy" >"$shots/launch.log" 2>&1
+
+# Whether macOS accepts the Finder menu.
+extension="$copy/Contents/PlugIns/KorobkaFinder.appex"
+{
+  codesign -d --entitlements - "$extension"
+  pluginkit -a "$extension"
+  sleep 2
+  pluginkit -m -v -i io.github.romabmstu.Korobka.Finder
+} >"$shots/finder.log" 2>&1
 
 # Through LaunchServices, so that the app becomes active and its windows look
 # the way people see them. The app may not record the screen, but this shell

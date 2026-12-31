@@ -33,7 +33,14 @@ Drop files or an archive on the window.
 
 **An archive opens.** Press Space to look at a file, double-click to open it, or drag it out to Finder. *Unpack All* takes care of the rest.
 
-From Finder, right-click files and choose Services › *New Archive in Korobka* or *Compress to ZIP with Korobka*.
+## Right-click menu
+
+Right-click a file in Finder:
+
+- ordinary files and folders get *Compress to ZIP with Korobka* and *New Archive in Korobka…*;
+- archives get *Unpack with Korobka* and *Open in Korobka*.
+
+Compressing and unpacking need no window; the result appears next to the original. macOS asks you to switch the menu on once: the link is in Korobka's empty window and in its settings.
 
 ## What it does
 

@@ -238,7 +238,7 @@
 
         private static func makeSamples() throws -> URL {
             let root = FileManager.default.temporaryDirectory.appending(
-                path: "korobka-\(UUID().uuidString)/Отчёт за июль")
+                path: "korobka-\(UUID().uuidString)/Документы/Отчёт за июль")
             try FileManager.default.createDirectory(at: root.appending(path: "Фото"), withIntermediateDirectories: true)
             let files = [
                 "Смета.xlsx", "Договор №5.docx", "Вопрос?.txt", ".DS_Store", "Фото/Объект 1.jpg", "Фото/Объект 2.jpg",

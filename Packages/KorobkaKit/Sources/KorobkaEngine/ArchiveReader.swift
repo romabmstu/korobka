@@ -61,15 +61,11 @@ public struct ArchiveReader: Sendable {
 }
 
 public enum ArchiveNaming {
-    private static let extensions: Set<String> = [
-        "zip", "zipx", "7z", "rar", "tar", "gz", "tgz", "bz2", "tbz", "tbz2", "xz", "txz", "zst", "tzst", "lzma",
-        "cab", "iso", "wim", "arj", "lzh", "lha", "cpio", "deb", "rpm", "xar", "z",
-    ]
     private static let compressors: Set<String> = ["gz", "bz2", "xz", "zst", "lzma", "z"]
     private static let compressedTars: Set<String> = ["tgz", "tbz", "tbz2", "txz", "tzst", "taz"]
 
     public static func isArchive(_ url: URL) -> Bool {
-        extensions.contains(url.pathExtension.lowercased()) || isPart(url.lastPathComponent)
+        ArchiveFileName.isArchive(url.lastPathComponent)
     }
 
     /// `Report.tar.gz` and `Report.part1.rar` are both "Report".
@@ -77,7 +73,8 @@ public enum ArchiveNaming {
         var name = url.lastPathComponent
         if name.range(of: #"\.\d{3}$"#, options: .regularExpression) != nil { name.removeLast(4) }
         let ext = (name as NSString).pathExtension.lowercased()
-        guard extensions.contains(ext) || compressedTars.contains(ext) || isPart(name) else { return name }
+        guard ArchiveFileName.extensions.contains(ext) || compressedTars.contains(ext) || ArchiveFileName.isPart(name)
+        else { return name }
         name = (name as NSString).deletingPathExtension
         if compressors.contains(ext), name.lowercased().hasSuffix(".tar") { name.removeLast(4) }
         if ext == "rar", let part = name.range(of: #"\.part\d+$"#, options: [.regularExpression, .caseInsensitive]) {
@@ -114,10 +111,5 @@ public enum ArchiveNaming {
         guard compressed.contains(listing.type.lowercased()) else { return false }
         return compressedTars.contains(url.pathExtension.lowercased()) || only.path.lowercased().hasSuffix(".tar")
             || (url.deletingPathExtension().lastPathComponent.lowercased().hasSuffix(".tar"))
-    }
-
-    private static func isPart(_ name: String) -> Bool {
-        name.range(
-            of: #"\.(zip|7z|rar|tar|gz)\.\d{3}$|\.[rz]\d{2}$"#, options: [.regularExpression, .caseInsensitive]) != nil
     }
 }

@@ -43,7 +43,7 @@ final class SessionWindowController: NSObject {
         window.contentMinSize = NSSize(width: 420 + Self.panelWidth, height: 480)
         window.setContentSize(NSSize(width: 840, height: 580))
         window.delegate = self
-        session.closeWindow = { [weak self] in self?.window.performClose(nil) }
+        session.closeWindow = { [weak self] in self?.close() }
         follow()
     }
 
@@ -58,6 +58,16 @@ final class SessionWindowController: NSObject {
         }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
+    }
+
+    /// Works for a window that has never been shown, too.
+    private func close() {
+        if window.isVisible {
+            window.performClose(nil)
+        } else {
+            session.close()
+            onClose(self)
+        }
     }
 
     // MARK: Following the session

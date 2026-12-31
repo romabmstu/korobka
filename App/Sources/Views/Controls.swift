@@ -116,6 +116,16 @@ struct FolderMenu: View {
     }
 }
 
+extension View {
+    /// Runs `action` whenever the user comes back to the app, for example from
+    /// System Settings.
+    func followsActivation(_ action: @escaping @MainActor () -> Void) -> some View {
+        onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
+            action()
+        }
+    }
+}
+
 // MARK: - Password
 
 /// Password for a new archive. Readable from the start: a typo here would lock

@@ -1,4 +1,5 @@
 import AppKit
+import KorobkaCore
 import KorobkaEngine
 
 @MainActor
@@ -34,7 +35,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         #endif
         let provider = ServicesProvider(
             onPack: { [weak self] urls in self?.idleWindow()?.session.startDraft(urls) },
-            onQuickZip: { [weak self] urls in self?.idleWindow()?.session.zipAtOnce(urls) }
+            onQuickZip: { [weak self] urls in self?.quietly { $0.zipAtOnce(urls) } }
         )
         servicesProvider = provider
         NSApp.servicesProvider = provider
@@ -44,8 +45,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        let unpacks = Preferences.shared.openAction == .unpack
-        open(urls, unpackingAtOnce: unpacks)
+        let links = urls.filter { $0.scheme == FinderRequest.scheme }
+        links.compactMap { FinderRequest.take($0) }.forEach(perform)
+        let files = urls.filter(\.isFileURL)
+        if !files.isEmpty { open(files, unpackingAtOnce: Preferences.shared.openAction == .unpack) }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {
@@ -88,7 +91,33 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Parts of one archive are still one archive.
         var opened: Set<URL> = []
         for url in urls.map(ArchiveNaming.firstVolume) where opened.insert(url).inserted {
-            idleWindow()?.session.open([url], unpackingAtOnce: unpackingAtOnce)
+            if unpackingAtOnce {
+                quietly { $0.open([url], unpackingAtOnce: true) }
+            } else {
+                idleWindow()?.session.open([url])
+            }
+        }
+    }
+
+    /// A choice in the Finder's context menu.
+    private func perform(_ request: FinderRequest) {
+        let urls = request.paths.map { URL(fileURLWithPath: $0) }
+        switch request.command {
+        case .newArchive: idleWindow()?.session.startDraft(urls)
+        case .zip: quietly { $0.zipAtOnce(urls) }
+        case .open: open(urls)
+        case .unpack: open(urls, unpackingAtOnce: true)
+        }
+    }
+
+    /// Work that needs no window. One appears only if it takes a while, asks
+    /// for a password or fails; otherwise the result simply shows up in the Finder.
+    private func quietly(_ start: (Session) -> Void) {
+        guard let controller = makeWindow(isShown: false) else { return }
+        start(controller.session)
+        Task {
+            try? await Task.sleep(for: .milliseconds(600))
+            if windows.contains(where: { $0 === controller }) { controller.show(after: nil) }
         }
     }
 
@@ -102,17 +131,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     }
 
     @discardableResult
-    private func makeWindow() -> SessionWindowController? {
+    private func makeWindow(isShown: Bool = true) -> SessionWindowController? {
         guard let toolbox else { return nil }
         let session = Session(toolbox: toolbox)
         session.openElsewhere = { [weak self] in self?.open($0) }
         let controller = SessionWindowController(session: session) { [weak self] closed in
-            self?.windows.removeAll { $0 === closed }
+            self?.forget(closed)
         }
         let previous = windows.last
         windows.append(controller)
-        controller.show(after: previous)
+        if isShown { controller.show(after: previous) }
         return controller
+    }
+
+    private func forget(_ closed: SessionWindowController) {
+        windows.removeAll { $0 === closed }
+        // Without a window ever shown, AppKit does not notice the last one going.
+        if windows.isEmpty, NSApp.windows.allSatisfy({ !$0.isVisible }) { NSApp.terminate(nil) }
     }
 
     // MARK: Menu actions
