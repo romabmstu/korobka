@@ -15,6 +15,10 @@
   &nbsp;·&nbsp; <a href="README.ru.md">По-русски</a>
 </p>
 
+<p align="center">
+  <img src="docs/window.png" width="840" alt="A new archive with a password in Korobka">
+</p>
+
 ## Why
 
 When you compress files in Finder and send them to someone on Windows, three things go wrong:
@@ -76,6 +80,8 @@ Korobka is not notarized by Apple, so macOS blocks the first launch. Open System
 ```sh
 xattr -dr com.apple.quarantine /Applications/Korobka.app
 ```
+
+After an update, open Korobka once to bring the right-click menu back. macOS will ask for access to your folders again: without Apple's notarization, it treats every version as a new app.
 
 To check that a download was built from this repository:
 

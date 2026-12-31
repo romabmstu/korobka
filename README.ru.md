@@ -15,6 +15,10 @@
   &nbsp;·&nbsp; <a href="README.md">In English</a>
 </p>
 
+<p align="center">
+  <img src="docs/window.png" width="840" alt="Новый архив с паролем в Korobka">
+</p>
+
 ## Зачем
 
 Если сжать файлы в Finder и отправить их на Windows, ломаются сразу три вещи:
@@ -76,6 +80,8 @@ Korobka сама создаёт архивы RAR: с паролем (AES-256), �
 ```sh
 xattr -dr com.apple.quarantine /Applications/Korobka.app
 ```
+
+После обновления один раз откройте Korobka, чтобы вернулось меню правой кнопки. macOS при этом заново спросит доступ к папкам: без подписи Apple она считает каждую версию новой программой.
 
 ## Сборка
 

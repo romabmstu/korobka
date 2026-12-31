@@ -21,8 +21,6 @@ struct InspectorView: View {
                 }
             }
         }
-        // Not `maxWidth`: when a window opens with files already in it, AppKit
-        // first gives the panel a wrong width, and the contents would keep it.
         .frame(width: Self.width)
         .frame(maxHeight: .infinity)
         .acceptsFiles()
@@ -44,7 +42,10 @@ struct InspectorPane<Content: View, Buttons: View>: View {
                 VStack(alignment: .leading, spacing: 18) { content }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    .frame(maxWidth: .infinity, alignment: .leading)
+                    // Not `maxWidth`: in a window that opens with files already
+                    // in it, the scroll view offers its contents too much, and
+                    // they keep the wrong width until something changes.
+                    .frame(width: InspectorView.width, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
             // Touching the toolbar, the scroll view would slide under it and hide
