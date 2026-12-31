@@ -56,6 +56,8 @@
             for format in ArchiveFormat.allCases { try await roundTrip(format, samples) }
             try await foreignArchive(samples, place)
             try await failures(place)
+            try await longWork(place)
+            try await lateWindow(samples)
 
             NSApp.appearance = NSAppearance(named: .darkAqua)
             let draft = try await newDraft([samples])
@@ -207,6 +209,47 @@
             try await wait { if case .failed = failed.state { true } else { false } }
             try await capture("failure")
             session.goBack()
+        }
+
+        /// Progress, and a way to stop it.
+        private func longWork(_ place: URL) async throws {
+            let file = place.appending(path: "Запись встречи.mov")
+            var generator = SystemRandomNumberGenerator()
+            let block = Data((0..<1_000_000).map { _ in UInt8.random(in: 0...255, using: &generator) })
+            FileManager.default.createFile(atPath: file.path, contents: nil)
+            let handle = try FileHandle(forWritingTo: file)
+            for _ in 0..<400 { try handle.write(contentsOf: block) }
+            try handle.close()
+
+            let draft = try await newDraft([file])
+            draft.options.format = .sevenZip
+            draft.options.level = .maximum
+            session.create(draft)
+            try await capture("working")
+            note("still working: \(session.work != nil)")
+            session.cancel()
+            try await wait { session.work == nil }
+            let left = try FileManager.default.contentsOfDirectory(atPath: place.path)
+            guard !left.contains(where: { $0.hasPrefix(".korobka") || $0.hasSuffix("встречи.7z") }) else {
+                throw ArchiveError.failed("cancelling left something behind: \(left)")
+            }
+            draft.options.format = .zip
+            draft.options.level = .normal
+            session.goBack()
+        }
+
+        /// A window that appears only when its work is already under way, as
+        /// after a command from the Finder's menu.
+        private func lateWindow(_ samples: URL) async throws {
+            let session = Session(toolbox: session.toolbox)
+            let late = SessionWindowController(session: session) { _ in }
+            session.startDraft([samples])
+            guard case .draft(let draft) = session.screen else { throw ArchiveError.failed("no draft") }
+            try await wait { draft.plan != nil }
+            late.show(after: nil)
+            try await capture("late-window", late.window)
+            late.window.orderOut(nil)
+            controller.show(after: nil)
         }
 
         // MARK: Helpers

@@ -11,6 +11,7 @@ final class SessionWindowController: NSObject {
     private let inspector: NSSplitViewItem
     private let onClose: (SessionWindowController) -> Void
     private var toolbarKind: ToolbarKind?
+    private var isFollowing = false
     private(set) var searchItem: NSSearchToolbarItem?
 
     init(session: Session, onClose: @escaping (SessionWindowController) -> Void) {
@@ -44,10 +45,10 @@ final class SessionWindowController: NSObject {
         window.setContentSize(NSSize(width: 840, height: 580))
         window.delegate = self
         session.closeWindow = { [weak self] in self?.close() }
-        follow()
+        use(.start)
     }
 
-    private static let panelWidth: CGFloat = 288
+    private static let panelWidth = InspectorView.width
 
     func show(after other: SessionWindowController?) {
         if let other {
@@ -58,6 +59,12 @@ final class SessionWindowController: NSObject {
         }
         window.makeKeyAndOrderFront(nil)
         NSApp.activate()
+        if !isFollowing {
+            isFollowing = true
+            // The panel opens in a window that has its final layout.
+            window.layoutIfNeeded()
+            follow()
+        }
     }
 
     /// Works for a window that has never been shown, too.

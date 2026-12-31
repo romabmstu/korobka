@@ -160,7 +160,13 @@ struct NewPasswordField: View {
                     .font(.callout)
             }
         }
-        .onAppear { if draft.password.isEmpty { isFocused = true } }
+        .task {
+            guard draft.password.isEmpty else { return }
+            // Asked for right away, the focus goes to the first field instead,
+            // and the password ends up in the archive's name.
+            try? await Task.sleep(for: .milliseconds(60))
+            isFocused = true
+        }
     }
 }
 
@@ -177,7 +183,10 @@ struct PasswordPrompt: View {
             .multilineTextAlignment(.leading)
             .focused($isFocused)
             .onSubmit { if !model.password.isEmpty { submit() } }
-            .onAppear { isFocused = true }
+            .task {
+                try? await Task.sleep(for: .milliseconds(60))
+                isFocused = true
+            }
             .onChange(of: model.passwordRequests) { isFocused = true }
     }
 }

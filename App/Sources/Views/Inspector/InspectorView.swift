@@ -21,9 +21,14 @@ struct InspectorView: View {
                 }
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // Not `maxWidth`: when a window opens with files already in it, AppKit
+        // first gives the panel a wrong width, and the contents would keep it.
+        .frame(width: Self.width)
+        .frame(maxHeight: .infinity)
         .acceptsFiles()
     }
+
+    static let width: CGFloat = 288
 }
 
 /// Settings on top, buttons at the bottom. While something runs, its progress
@@ -75,7 +80,9 @@ private struct WorkProgressView: View {
                         .monospacedDigit()
                 }
             }
-            ProgressView(value: work.fraction)
+            // Zero instead of an endless animation, which runs on for a while
+            // after the real numbers have come.
+            ProgressView(value: work.fraction ?? 0)
                 .progressViewStyle(.linear)
                 .labelsHidden()
             WideButton("Cancel", action: cancel)
