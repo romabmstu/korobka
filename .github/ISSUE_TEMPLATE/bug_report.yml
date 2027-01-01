@@ -19,6 +19,6 @@ body:
     id: version
     attributes:
       label: Korobka and macOS versions
-      placeholder: Korobka 0.1.0, macOS 26.1
+      placeholder: Korobka 0.1.1, macOS 26.1
     validations:
       required: true

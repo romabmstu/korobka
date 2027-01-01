@@ -1,27 +1,23 @@
 # Contributing
 
-You need Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
+You need Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen).
 
 ```sh
 brew install xcodegen
-make engine    # builds 7-Zip from source, takes a few minutes the first time
+make engine     # compiles 7-Zip, once
 make project
 open Korobka.xcodeproj
 ```
 
-`Korobka.xcodeproj` is generated from `project.yml` and is not checked in. Change `project.yml`, not the project file.
+The Xcode project is generated from `project.yml` and is not in the repository.
 
-## Where things are
+## Layout
 
-- `Packages/KorobkaKit/Sources/KorobkaCore`: rules without side effects, such as Windows file names, encodings and command lines.
-- `Packages/KorobkaKit/Sources/KorobkaEngine`: files, processes, packing and unpacking.
-- `App`: windows and views. Keep it thin.
+- `Packages/KorobkaKit/Sources/KorobkaCore` has no side effects: names, encodings, archive formats, command lines and the parsing of their output.
+- `Packages/KorobkaKit/Sources/KorobkaEngine` works with files and processes.
+- `App` is the interface, `Finder` is the extension with the context menu.
+- `docs` is the [website](https://romabmstu.github.io/korobka/), published as is.
 
-## Before opening a pull request
+## Pull requests
 
-- `make test` passes. New logic goes into `KorobkaKit` with tests.
-- `make format` has been run.
-- User-facing strings are in `App/Resources/Localizable.xcstrings` in English and Russian.
-- Anything that runs a process or touches files from an archive follows [SECURITY.md](SECURITY.md).
-
-Keep pull requests focused: one change, one reason.
+Run `make test` and `make format` first. New logic belongs in `KorobkaKit` and needs a test. Texts go to `App/Resources/Localizable.xcstrings` in English and Russian. If a change touches unpacking, passwords or processes, read [SECURITY.md](SECURITY.md).

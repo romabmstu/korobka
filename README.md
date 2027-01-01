@@ -1,103 +1,90 @@
-<p align="center">
-  <img src="docs/icon.png" width="128" height="128" alt="Korobka icon">
-</p>
+<img src="docs/assets/icon.png" width="96" height="96" alt="">
 
-<h1 align="center">Korobka</h1>
+# Korobka
 
-<p align="center">
-  <b>An archiver for the Mac: ZIP, 7Z and RAR.</b><br>
-  Passwords, volumes, and file names that survive the trip to Windows.<br>
-  Free and open source.
-</p>
+A Mac archiver for people who send files to Windows. ZIP, 7Z and RAR, with file names that stay readable and passwords that have been tested.
 
-<p align="center">
-  <a href="https://github.com/romabmstu/korobka/releases/latest/download/Korobka.dmg"><b>Download for macOS</b></a>
-  &nbsp;·&nbsp; <a href="README.ru.md">По-русски</a>
-</p>
+[Download for macOS](https://github.com/romabmstu/korobka/releases/latest/download/Korobka.dmg) or see [how it works](https://romabmstu.github.io/korobka/). [По-русски](README.ru.md)
 
-<p align="center">
-  <img src="docs/window.png" width="840" alt="A new archive with a password in Korobka">
-</p>
+![The same folder compressed by Finder and by Korobka, as Windows Explorer shows it](docs/assets/names-en.gif)
 
-## Why
+## What is wrong with archives from Finder
 
-When you compress files in Finder and send them to someone on Windows, three things go wrong:
+Finder writes file names in UTF-8 but does not set the flag that says so (bit 11 of the general purpose bit flag). Explorer then reads them in the DOS code page of the system, and `Résumé.pdf` becomes `Re╠üsume╠ü.pdf`. With Cyrillic, nothing is left of the name at all.
 
-- Finder does not mark file names as Unicode, so `Отчёт.docx` may turn into gibberish.
-- Letters such as `й` and `ё` are stored as two characters and fall apart.
-- The archive gets `__MACOSX` and `.DS_Store`, which nobody asked for.
+There are two smaller problems. macOS stores `é` as `e` plus a combining accent, so even programs that guess the encoding show the name in pieces. And every archive carries a `__MACOSX` folder and `.DS_Store` files.
 
-Korobka writes names the way Windows expects, leaves the service files out and replaces characters Windows does not allow. Your own files are not touched.
+Korobka sets the flag, composes the characters (NFC), leaves the service files out and replaces characters that Windows does not allow in names. If a name had to change, the list shows it. Files on your disk are not touched.
 
-## How it works
+## Features
 
-Drop files or an archive on the window.
+- Creates ZIP, 7Z, RAR and TAR.GZ, and splits large archives into volumes.
+- Opens ZIP, RAR, 7Z, TAR, GZ, XZ, BZ2, ZST, ISO, CAB and other formats. A single file can be previewed with the space bar or dragged out to Finder.
+- Adds Compress, Unpack and Open to the right-click menu in Finder. Compressing and unpacking run without a window.
+- Recognizes CP866 and Windows-1251 names in old archives from Windows.
+- Makes a fixed copy of an archive that Finder has made unreadable.
 
-**Files become an archive.** On the left is everything that goes in; take out what you do not need. On the right are the name, format, password and folder. Press *Create Archive*, and the finished archive opens in the same window, ready to share or show in Finder.
+![Compressing and unpacking from the right-click menu](docs/assets/menu-en.gif)
 
-**An archive opens.** Press Space to look at a file, double-click to open it, or drag it out to Finder. *Unpack All* takes care of the rest.
-
-## Right-click menu
-
-Right-click a file in Finder:
-
-- ordinary files and folders get *Compress to ZIP with Korobka* and *New Archive in Korobka…*;
-- archives get *Unpack with Korobka* and *Open in Korobka*.
-
-Compressing and unpacking need no window; the result appears next to the original. macOS asks you to switch the menu on once: the link is in Korobka's empty window and in its settings.
-
-## What it does
-
-- **Creates** ZIP, 7Z, RAR and TAR.GZ, and splits large archives into parts.
-- **Opens** ZIP, RAR, 7Z, TAR, GZ, XZ, BZ2, ZST, ISO, CAB and more, including encrypted and split ones.
-- **Protects with a password** and checks it: Korobka tries to open every new archive without the password. If that works, the archive is deleted and you see an error.
-- **Prepares names for Windows** without settings or questions. If a name had to change, the list shows it.
-- **Reads Russian names** in old Windows archives.
-- **Fixes** archives from Finder whose names would turn into gibberish on Windows.
-
-## Which password to choose
+## Passwords
 
 | Format | Opens with | File names without the password |
 | --- | --- | --- |
-| ZIP, strong encryption | 7-Zip, WinRAR | visible |
-| ZIP, simple encryption | Windows Explorer, 7-Zip, WinRAR | visible |
-| 7Z or RAR | 7-Zip, WinRAR | hidden |
+| ZIP, AES-256 | 7-Zip, WinRAR | visible |
+| ZIP, ZipCrypto | Explorer, 7-Zip, WinRAR | visible |
+| 7Z, RAR | 7-Zip, WinRAR | hidden |
 
-Simple ZIP encryption can be cracked, so use another kind for anything important. A password protects files: an empty folder has nothing to protect, and Korobka will say so.
+Every new archive is opened once without its password. If that works, the archive is deleted and you get an error. A folder without files has nothing to encrypt: a ZIP made of it opens without any password. Korobka says so in advance.
 
-## About RAR
+ZipCrypto is weak. It is there only because Explorer supports nothing else.
 
-Korobka creates RAR archives by itself, with AES-256 passwords, hidden file names and volumes. It stores files without compressing them, because RAR's compression method is proprietary. Photos, videos, PDF and Office files are compressed already and hardly lose anything; for the rest, 7Z is smaller.
+## RAR
 
-The container is written after the [format description](https://www.rarlab.com/technote.htm) RARLAB publishes, without code from RAR or UnRAR. Archives open in WinRAR 5.0 and later and in 7-Zip. If you have RARLAB's own [rar](https://www.rarlab.com/download.htm) tool, Korobka finds it and uses it to compress.
+Korobka writes RAR 5.0 by itself, after the [description of the format](https://www.rarlab.com/technote.htm) by RARLAB and without code from RAR or UnRAR: AES-256, encrypted headers, volumes. The compression method is proprietary, so files are stored as they are. If RARLAB's [rar](https://www.rarlab.com/download.htm) is installed, Korobka uses it and the archives are compressed.
 
 ## Install
 
-Open `Korobka.dmg` and drag Korobka to Applications. It needs macOS 14 or later.
+```sh
+brew tap romabmstu/korobka https://github.com/romabmstu/korobka
+brew install --cask romabmstu/korobka/korobka
+```
 
-Korobka is not notarized by Apple, so macOS blocks the first launch. Open System Settings › Privacy & Security and click *Open Anyway*; you only need to do it once. Or do the same with one command in Terminal:
+Or download [Korobka.dmg](https://github.com/romabmstu/korobka/releases/latest/download/Korobka.dmg) and drag the app to Applications. It is not notarized by Apple, so macOS blocks the first launch. Allow it in System Settings, Privacy & Security, or run
 
 ```sh
 xattr -dr com.apple.quarantine /Applications/Korobka.app
 ```
 
-After an update, open Korobka once to bring the right-click menu back. macOS will ask for access to your folders again: without Apple's notarization, it treats every version as a new app.
+The right-click menu has to be switched on once: the link is at the bottom of the empty window. After an update, open Korobka once to get the menu back.
 
-To check that a download was built from this repository:
+macOS 14 or later, Apple silicon and Intel. To check that a download comes from this repository, run `gh attestation verify Korobka.dmg -R romabmstu/korobka`.
+
+## Security
+
+Archives are parsed by 7-Zip in a separate process and unpacked to a private folder. Before the files reach you, Korobka removes links that lead outside, clears unsafe permissions and passes on the quarantine mark. Passwords go through standard input. The app makes no network requests. The details and known limitations are in [SECURITY.md](SECURITY.md).
+
+## Building
+
+Xcode 26 and [XcodeGen](https://github.com/yonaskolb/XcodeGen) are required.
 
 ```sh
-gh attestation verify Korobka.dmg -R romabmstu/korobka
-```
-
-## Build
-
-```sh
-brew install xcodegen
 make build
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for details and [SECURITY.md](SECURITY.md) for how untrusted archives and passwords are handled.
+The first build also compiles 7-Zip from source and takes a few minutes. [CONTRIBUTING.md](CONTRIBUTING.md) describes the layout of the code.
+
+## Support
+
+Korobka is free. If it has been useful, you can send any amount:
+
+| Currency | Network | Address |
+| --- | --- | --- |
+| USDT | Tron (TRC-20) | `TNxyTAuSRBcLpCbfTURjDiJHdhFjQHwBnd` |
+| USDT | Ethereum (ERC-20) | `0xf080C9113c0D2Ba28b1cF23adbbEc7Aafe907D35` |
+| Bitcoin | Bitcoin | `bc1q6exu9tgl2d29z9t3eczksjj4e4jrqwnd7zt22l` |
+
+Use only the network shown: coins sent on another one cannot be returned.
 
 ## License
 
-Korobka is available under the [MIT License](LICENSE). It includes [7-Zip](Vendor/7zip) by Igor Pavlov, licensed under the GNU LGPL with the unRAR restriction.
+[MIT](LICENSE). The app contains [7-Zip](Vendor/7zip) by Igor Pavlov under the GNU LGPL with the unRAR restriction.
