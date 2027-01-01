@@ -3,7 +3,6 @@ import KorobkaCore
 import KorobkaEngine
 import Observation
 
-/// Work in progress, as shown on screen.
 @MainActor
 @Observable
 final class Work {
@@ -23,8 +22,7 @@ final class Work {
     }
 }
 
-/// Passes progress from engine threads to the main actor, a few times a second
-/// rather than for every block of data.
+/// Limits progress updates to about twelve a second.
 final class ProgressRelay: @unchecked Sendable {
     private let work: Work
     private let lock = NSLock()

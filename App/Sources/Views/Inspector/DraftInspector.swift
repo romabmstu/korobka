@@ -1,7 +1,6 @@
 import KorobkaCore
 import SwiftUI
 
-/// How to pack: name, format, password, place.
 struct DraftInspector: View {
     @Environment(Session.self) private var session
     @Bindable var draft: DraftModel
@@ -61,7 +60,7 @@ struct DraftInspector: View {
                     .help(plan.unreadable.prefix(20).joined(separator: "\n"))
             }
             if !plan.skippedLinks.isEmpty {
-                Note("\(plan.skippedLinks.count) links lead nowhere and will be left out.")
+                Note("\(plan.skippedLinks.count) links lead nowhere or out of the folder and will be left out.")
                     .help(plan.skippedLinks.prefix(20).joined(separator: "\n"))
             }
         }
@@ -137,10 +136,9 @@ private struct MoreOptions: View {
     }
 }
 
-// MARK: - What to say about the choice
+// MARK: - Notes
 
 extension DraftModel {
-    /// Who can open such an archive.
     fileprivate var formatNote: LocalizedStringKey? {
         switch options.format {
         case .zip: isEncrypted ? nil : "Opens on any computer"

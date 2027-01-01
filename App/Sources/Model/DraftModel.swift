@@ -3,27 +3,26 @@ import KorobkaCore
 import KorobkaEngine
 import Observation
 
-/// An archive that does not exist yet: chosen files and how to pack them.
 @MainActor
 @Observable
 final class DraftModel {
     private(set) var sources: [URL]
-    /// Archive name without an extension.
+    /// Without an extension.
     var name: String
     var folder: URL
     var options: PackingOptions
     var usesPassword = false
     var password = ""
     var selection: Set<String> = []
-    /// RARLAB's own tool is installed; without it RAR archives only store files.
+    /// RARLAB's `rar` is installed.
     let compressesRar: Bool
 
-    /// `nil` while the files are being looked through.
+    /// `nil` while the disk is being read.
     private(set) var plan: PackingPlan?
     private(set) var files = FileTree()
     private var excluded: Set<String> = []
     private var planning: Task<Void, Never>?
-    /// Stops following the files once the name was typed by hand.
+    /// Differs from `name` once the user has edited it.
     @ObservationIgnored private var suggestedName: String
 
     init(sources: [URL], options: PackingOptions, compressesRar: Bool = false) {
@@ -39,7 +38,6 @@ final class DraftModel {
 
     // MARK: Options
 
-    /// What will really be used: the password counts only while its switch is on.
     var effectiveOptions: PackingOptions {
         var options = options
         options.password = isEncrypted ? password : nil
@@ -48,14 +46,11 @@ final class DraftModel {
         return options
     }
 
-    /// Off for formats without passwords, but remembered for the others.
     var isEncrypted: Bool {
         get { usesPassword && options.format.supportsPassword }
         set { usesPassword = newValue }
     }
 
-    /// The last password made up here. Its owner has never typed it, so nobody
-    /// remembers it.
     private(set) var generatedPassword: String?
 
     func generatePassword() {
@@ -63,12 +58,10 @@ final class DraftModel {
         generatedPassword = password
     }
 
-    /// Files go into the archive as they are, whatever the compression setting says.
     var storesOnly: Bool { options.format == .rar && !compressesRar }
 
     var passwordCheck: PasswordCheck { PasswordCheck.check(password, for: options.format) }
 
-    /// Folders alone: there is nothing a password could hide.
     var hasNothingToEncrypt: Bool { plan.map { $0.fileCount == 0 } ?? false }
 
     var canCreate: Bool {
@@ -79,7 +72,7 @@ final class DraftModel {
 
     var trimmedName: String { name.trimmingCharacters(in: .whitespaces) }
 
-    /// Set when the chosen name is taken and the archive will get another one.
+    /// The file name to be used if the chosen one is taken.
     var alternativeName: String? {
         let wanted = trimmedName
         guard !wanted.isEmpty else { return nil }
@@ -90,7 +83,6 @@ final class DraftModel {
     // MARK: Files
 
     func add(_ urls: [URL]) {
-        // Adding a file back also undoes its removal.
         let added = Set(urls.map(\.path))
         excluded = excluded.filter { path in !added.contains(path) }
         sources = Self.unique(sources + urls)
@@ -108,7 +100,6 @@ final class DraftModel {
         followSources()
     }
 
-    /// The file on disk behind a row.
     func source(of path: String) -> URL? {
         plan?.items.first { $0.path == path }.map { URL(fileURLWithPath: $0.source) }
     }
@@ -123,7 +114,7 @@ final class DraftModel {
 
     private func replan() {
         planning?.cancel()
-        // The old list stays on screen until the new one is ready.
+        // `files` keeps the old list until the new one is ready.
         plan = nil
         let sources = sources
         let excluded = excluded
@@ -157,7 +148,7 @@ final class DraftModel {
         return isFolder && !isPackage ? only.lastPathComponent : only.deletingPathExtension().lastPathComponent
     }
 
-    /// Next to the files, or Downloads when that place is read-only.
+    /// Downloads if the source is on a read-only volume.
     private static func suggestedFolder(for sources: [URL]) -> URL {
         let downloads = URL.downloadsDirectory
         guard let parent = sources.first?.deletingLastPathComponent() else { return downloads }

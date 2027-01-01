@@ -3,7 +3,6 @@ import KorobkaCore
 import KorobkaEngine
 import SwiftUI
 
-/// An archive that was opened: unpack it.
 struct ArchiveInspector: View {
     @Environment(Session.self) private var session
     @Bindable var model: ArchiveModel
@@ -62,8 +61,6 @@ struct ArchiveInspector: View {
         }
     }
 
-    // MARK: Archives made by macOS
-
     private var trouble: LocalizedStringKey? {
         guard let problems = model.contents?.windowsReport?.problems else { return nil }
         if problems.contains(.unmarkedNames) {
@@ -107,7 +104,6 @@ private struct UnpackedNote: View {
     }
 }
 
-/// An archive that has just been created: send it.
 struct CreatedInspector: View {
     @Environment(Session.self) private var session
     let model: ArchiveModel

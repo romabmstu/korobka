@@ -1,6 +1,5 @@
 import AppKit
 
-/// Handles Korobka's items in the Finder's context menu (Services).
 /// Selector names match `NSMessage` in Info.plist.
 @MainActor
 final class ServicesProvider: NSObject {

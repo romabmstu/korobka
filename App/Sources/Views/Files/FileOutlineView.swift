@@ -1,11 +1,9 @@
 import AppKit
 import KorobkaCore
 
-/// An outline view that reports the keys people try on files.
 final class FileOutlineView: NSOutlineView {
     enum Key { case space, delete }
 
-    /// Returns whether the key was used.
     var onKey: (Key) -> Bool = { _ in false }
 
     override func keyDown(with event: NSEvent) {
@@ -85,7 +83,6 @@ final class SizeCell: NSTableCellView {
     required init?(coder: NSCoder) { fatalError("Not used") }
 
     func show(_ node: ArchiveNode) {
-        // An empty folder has no size worth a number.
         label.stringValue = node.isDirectory && node.size == 0 ? "–" : node.size.fileSize
     }
 }

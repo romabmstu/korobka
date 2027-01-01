@@ -2,7 +2,6 @@ import AppKit
 import KorobkaCore
 import UniformTypeIdentifiers
 
-/// Data source and delegate of the table of files.
 @MainActor
 final class FileListCoordinator: NSObject {
     let outline = FileOutlineView()
@@ -14,7 +13,7 @@ final class FileListCoordinator: NSObject {
     private var order = FileOrder()
     private var showsParents = false
     private var expanded: Set<String> = []
-    /// Our own changes must not come back as the user's.
+    /// Set while the code, not the user, changes the selection.
     private var isUpdating = false
 
     private static let name = NSUserInterfaceItemIdentifier("name")
@@ -54,14 +53,12 @@ final class FileListCoordinator: NSObject {
         outline.addTableColumn(column)
     }
 
-    // MARK: Showing files
-
     func show(_ files: FileTree, showsParents: Bool) {
         guard files.id != self.files.id else { return }
         let isFirst = self.files.isEmpty
         self.files = files
         self.showsParents = showsParents
-        // A lone folder is only a wrapper: show what is in it.
+        // Open a single top-level folder right away.
         if isFirst, files.nodes.count == 1, expanded.isEmpty { expanded = [files.nodes[0].id] }
         reload()
     }
@@ -96,8 +93,6 @@ final class FileListCoordinator: NSObject {
         Set(outline.selectedRowIndexes.compactMap { (outline.item(atRow: $0) as? FileRow)?.node.id })
     }
 
-    // MARK: Actions
-
     private var selectedNode: ArchiveNode? {
         outline.numberOfSelectedRows == 1 ? (outline.item(atRow: outline.selectedRow) as? FileRow)?.node : nil
     }
@@ -127,8 +122,7 @@ final class FileListCoordinator: NSObject {
         return true
     }
 
-    /// A right click acts on the selection or, outside of it, on the row under
-    /// the pointer.
+    /// The selection, or the clicked row if it is not a part of it.
     private var clickedPaths: Set<String> {
         let clicked = outline.clickedRow
         guard clicked >= 0, let row = outline.item(atRow: clicked) as? FileRow else { return [] }

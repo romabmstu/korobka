@@ -10,8 +10,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var servicesProvider: ServicesProvider?
     private var isStopping = false
 
-    // Files that launched the app arrive before `didFinishLaunching`, so
-    // everything they need is ready here.
+    // Open events for the files that launched the app come before
+    // `applicationDidFinishLaunching`.
     func applicationWillFinishLaunching(_ notification: Notification) {
         NSApp.mainMenu = MainMenu.make(target: self)
         toolbox = Toolbox.bundled()
@@ -39,7 +39,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         )
         servicesProvider = provider
         NSApp.servicesProvider = provider
-        // Picks up the menu items without logging out after an install or update.
+        // Refreshes the Services menu after an install or update.
         NSUpdateDynamicServices()
         if windows.isEmpty { newWindow() }
     }
@@ -65,8 +65,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         guard ClosingGuard.confirmStopping() else { return .terminateCancel }
         isStopping = true
         windows.forEach { $0.session.close() }
-        // Let the engine stop and its temporary files go, then quit for real.
-        // Waiting inside AppKit's termination loop would block this very task.
+        // Not `.terminateLater`: its modal loop would block this task.
         Task {
             let deadline = ContinuousClock.now + .seconds(5)
             while windows.contains(where: { $0.session.work != nil }), ContinuousClock.now < deadline {
@@ -82,13 +81,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     // MARK: Windows
 
-    /// Every archive gets a window; other files go into a new archive together.
     private func open(_ urls: [URL], unpackingAtOnce: Bool = false) {
         guard urls.allSatisfy({ ArchiveNaming.isArchive($0) }) else {
             idleWindow()?.session.open(urls)
             return
         }
-        // Parts of one archive are still one archive.
         var opened: Set<URL> = []
         for url in urls.map(ArchiveNaming.firstVolume) where opened.insert(url).inserted {
             if unpackingAtOnce {
@@ -99,7 +96,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A choice in the Finder's context menu.
     private func perform(_ request: FinderRequest) {
         let urls = request.paths.map { URL(fileURLWithPath: $0) }
         switch request.command {
@@ -110,8 +106,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// Work that needs no window. One appears only if it takes a while, asks
-    /// for a password or fails; otherwise the result simply shows up in the Finder.
+    /// Runs without a window. One appears if the work takes longer than a moment,
+    /// needs a password or fails.
     private func quietly(_ start: (Session) -> Void) {
         guard let controller = makeWindow(isShown: false) else { return }
         start(controller.session)
@@ -121,7 +117,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         }
     }
 
-    /// A window that is free to take new files, brought to the front.
     private func idleWindow() -> SessionWindowController? {
         if let idle = windows.last(where: { $0.session.isIdle }) {
             idle.show(after: nil)
@@ -146,7 +141,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     private func forget(_ closed: SessionWindowController) {
         windows.removeAll { $0 === closed }
-        // Without a window ever shown, AppKit does not notice the last one going.
+        // `applicationShouldTerminateAfterLastWindowClosed` is not called when no
+        // window has ever been visible.
         if windows.isEmpty, NSApp.windows.allSatisfy({ !$0.isVisible }) { NSApp.terminate(nil) }
     }
 
@@ -160,7 +156,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         FilePanels.chooseAnything { [weak self] in self?.open($0) }
     }
 
-    @objc func openProjectPage() {
-        if let url = URL(string: "https://github.com/romabmstu/korobka") { NSWorkspace.shared.open(url) }
+    @objc func openLink(_ sender: NSMenuItem) {
+        if let url = sender.representedObject as? URL { NSWorkspace.shared.open(url) }
     }
 }

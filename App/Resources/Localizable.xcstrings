@@ -167,7 +167,7 @@
         }
       }
     },
-    "%lld links lead nowhere and will be left out.": {
+    "%lld links lead nowhere or out of the folder and will be left out.": {
       "localizations": {
         "en": {
           "variations": {
@@ -175,13 +175,13 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld link leads nowhere and will be left out."
+                  "value": "%lld link leads nowhere or out of the folder and will be left out."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld links lead nowhere and will be left out."
+                  "value": "%lld links lead nowhere or out of the folder and will be left out."
                 }
               }
             }
@@ -193,25 +193,25 @@
               "one": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылка никуда не ведёт и не попадёт в архив."
+                  "value": "%lld ссылка ведёт в никуда или за пределы папки и не попадёт в архив."
                 }
               },
               "few": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылки никуда не ведут и не попадут в архив."
+                  "value": "%lld ссылки ведут в никуда или за пределы папки и не попадут в архив."
                 }
               },
               "many": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылок никуда не ведут и не попадут в архив."
+                  "value": "%lld ссылок ведут в никуда или за пределы папки и не попадут в архив."
                 }
               },
               "other": {
                 "stringUnit": {
                   "state": "translated",
-                  "value": "%lld ссылки никуда не ведут и не попадут в архив."
+                  "value": "%lld ссылки ведут в никуда или за пределы папки и не попадут в архив."
                 }
               }
             }
@@ -1001,22 +1001,22 @@
         }
       }
     },
+    "Korobka Website": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сайт Korobka"
+          }
+        }
+      }
+    },
     "Korobka does not store passwords. Without it, nobody will open “%@”.": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Korobka не хранит пароли. Без него никто не откроет «%@»."
-          }
-        }
-      }
-    },
-    "Korobka on GitHub": {
-      "localizations": {
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Korobka на GitHub"
           }
         }
       }
@@ -1341,6 +1341,16 @@
         }
       }
     },
+    "Report a Problem": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сообщить об ошибке"
+          }
+        }
+      }
+    },
     "Right-click menu in Finder": {
       "localizations": {
         "ru": {
@@ -1567,6 +1577,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Надёжное"
+          }
+        }
+      }
+    },
+    "Support Korobka": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поддержать Korobka"
           }
         }
       }

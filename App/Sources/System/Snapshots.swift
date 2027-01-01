@@ -3,9 +3,7 @@
     import KorobkaCore
     import KorobkaEngine
 
-    /// Walks through the app with sample files and saves a picture of every
-    /// state of the window. CI runs it to catch broken layouts and to refresh
-    /// the README:
+    /// Walks through the app with sample files and saves a picture of every state:
     ///
     ///     KOROBKA_SNAPSHOTS=/tmp/shots Korobka.app/Contents/MacOS/Korobka
     @MainActor
@@ -44,7 +42,6 @@
         }
 
         private func everything() async throws {
-            // Unpacking would bring the Finder to the front.
             Preferences.shared.revealsResult = false
             controller.show(after: nil)
             try await capture("start")
@@ -100,7 +97,6 @@
             session.goBack()
         }
 
-        /// A password cannot protect a folder without files.
         private func emptyFolder(_ place: URL) async throws {
             let folder = place.appending(path: "Новая папка")
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
@@ -112,7 +108,6 @@
             session.goBack()
         }
 
-        /// Creates an archive with a password, opens it as a stranger, unpacks.
         private func roundTrip(_ format: ArchiveFormat, _ samples: URL) async throws {
             let draft = try await newDraft([samples])
             draft.options.format = format
@@ -154,7 +149,6 @@
             session.goBack()
         }
 
-        /// The way Finder's "Compress" does it.
         private func foreignArchive(_ samples: URL, _ place: URL) async throws {
             let file = place.appending(path: "Из Finder.zip")
             let ditto = Process()
@@ -181,7 +175,6 @@
             session.goBack()
         }
 
-        /// Quick Look and dragging to the Finder, without the mouse.
         private func singleFiles(_ opened: ArchiveModel, _ samples: URL, _ place: URL) async throws {
             let nodes = opened.files.nodes.first?.children ?? []
             guard let node = nodes.first(where: { $0.name == "Смета.xlsx" }), let source = session.dragSource(for: node)
@@ -211,7 +204,6 @@
             session.goBack()
         }
 
-        /// Progress, and a way to stop it.
         private func longWork(_ place: URL) async throws {
             let file = place.appending(path: "Запись встречи.mov")
             var generator = SystemRandomNumberGenerator()
@@ -238,8 +230,7 @@
             session.goBack()
         }
 
-        /// A window that appears only when its work is already under way, as
-        /// after a command from the Finder's menu.
+        /// A window that opens when its work is already under way, as with the Finder menu.
         private func lateWindow(_ samples: URL) async throws {
             let session = Session(toolbox: session.toolbox)
             let late = SessionWindowController(session: session) { _ in }
@@ -300,7 +291,7 @@
             try await Task.sleep(for: .milliseconds(900))
             let path = output.appending(path: name + ".png")
             if ProcessInfo.processInfo.environment["KOROBKA_CAMERA"] != nil {
-                // The script that started the app takes the picture.
+                // scripts/self-check.sh takes the picture.
                 let request = output.appending(path: name + ".window")
                 try String(window.windowNumber).write(to: request, atomically: true, encoding: .utf8)
                 try await wait { !FileManager.default.fileExists(atPath: request.path) }
@@ -315,7 +306,7 @@
                 let view = window.contentView?.superview ?? window.contentView,
                 let bitmap = view.bitmapImageRepForCachingDisplay(in: view.bounds)
             else { return }
-            // No permission to record the screen: draw the window directly.
+            // No permission to record the screen.
             view.cacheDisplay(in: view.bounds, to: bitmap)
             try bitmap.representation(using: .png, properties: [:])?.write(to: path)
         }

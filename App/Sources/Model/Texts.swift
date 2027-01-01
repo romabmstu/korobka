@@ -2,8 +2,6 @@ import KorobkaCore
 import KorobkaEngine
 import SwiftUI
 
-// What the core's enums are called on screen.
-
 extension ArchiveFormat {
     var title: String {
         switch self {

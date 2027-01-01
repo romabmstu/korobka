@@ -1,8 +1,7 @@
 import FinderSync
 import Observation
 
-/// Whether Korobka's items are in the Finder's context menu. macOS leaves the
-/// switch to the user: an app can only show where it is.
+/// Only the user can enable a Finder extension; an app can open the settings page.
 @MainActor
 @Observable
 final class FinderMenuStatus {

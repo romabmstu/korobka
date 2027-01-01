@@ -1,6 +1,5 @@
 import AppKit
 
-/// The menu bar. Built in code because the app has no storyboard.
 @MainActor
 enum MainMenu {
     static func make(target: AppDelegate) -> NSMenu {
@@ -69,7 +68,7 @@ enum MainMenu {
         return menu
     }
 
-    /// Commands for the front window; they find it through the responder chain.
+    /// Sent through the responder chain to the key window.
     private static func archiveMenu() -> NSMenu {
         let menu = NSMenu()
         command(String(localized: "Create Archive"), #selector(SessionWindowController.createArchive), "s", to: menu)
@@ -98,9 +97,15 @@ enum MainMenu {
 
     private static func helpMenu(_ target: AppDelegate) -> NSMenu {
         let menu = NSMenu()
-        add(
-            String(localized: "Korobka on GitHub"), #selector(AppDelegate.openProjectPage), "", to: menu, target: target
-        )
+        let links = [
+            (String(localized: "Korobka Website"), "https://romabmstu.github.io/korobka/"),
+            (String(localized: "Report a Problem"), "https://github.com/romabmstu/korobka/issues/new/choose"),
+            (String(localized: "Support Korobka"), "https://romabmstu.github.io/korobka/#support"),
+        ]
+        for (title, address) in links {
+            add(title, #selector(AppDelegate.openLink), "", to: menu, target: target)
+            menu.items.last?.representedObject = URL(string: address)
+        }
         return menu
     }
 

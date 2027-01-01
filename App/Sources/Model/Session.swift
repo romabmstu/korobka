@@ -3,7 +3,6 @@ import KorobkaCore
 import KorobkaEngine
 import Observation
 
-/// State of one window: files on their way into an archive, or an archive.
 @MainActor
 @Observable
 final class Session {
@@ -16,43 +15,38 @@ final class Session {
     private(set) var screen = Screen.start
     private(set) var work: Work?
     var problem: ArchiveError?
-    /// A file for Quick Look.
     var preview: URL?
 
-    /// For the alert, which dismisses itself by writing `false`.
     var isShowingProblem: Bool {
         get { problem != nil }
         set { if !newValue { problem = nil } }
     }
 
     let toolbox: Toolbox
-    /// Opens archives this window has no room for.
+    /// Opens further archives in windows of their own.
     @ObservationIgnored var openElsewhere: ([URL]) -> Void = { _ in }
-    /// The window was only needed to unpack one archive.
     @ObservationIgnored var closeWindow: () -> Void = {}
 
     private let preferences = Preferences.shared
     private var running: Task<Void, Never>?
-    /// The draft behind the archive on screen: "back" returns to it.
+    /// Restored by the Back button.
     private var previousDraft: DraftModel?
-    /// What to do again once the password is typed.
+    /// Retried after the password has been entered.
     @ObservationIgnored private var pending: (() -> Void)?
-    /// Files unpacked just to look at them; removed with the window.
+    /// Previews; removed with the window.
     @ObservationIgnored private var temporary: [URL] = []
 
     init(toolbox: Toolbox) {
         self.toolbox = toolbox
     }
 
-    /// Whether new files can take over this window.
     var isIdle: Bool {
         guard work == nil else { return false }
         return if case .start = screen { true } else { false }
     }
 
-    // MARK: Coming in
+    // MARK: Opening
 
-    /// Archives get opened, everything else gets packed.
     func open(_ urls: [URL], unpackingAtOnce: Bool = false) {
         let urls = urls.filter(\.isFileURL)
         guard work == nil, !urls.isEmpty else { return }
@@ -60,7 +54,7 @@ final class Session {
             draft.add(urls)
         } else if urls.allSatisfy({ ArchiveNaming.isArchive($0) }) {
             openArchive(urls[0], unpackingAtOnce: unpackingAtOnce)
-            // Parts of the same archive are already here.
+            // Other parts of the same archive need no window.
             let first = ArchiveNaming.firstVolume(of: urls[0])
             let others = urls.dropFirst().filter { ArchiveNaming.firstVolume(of: $0) != first }
             if !others.isEmpty { openElsewhere(others) }
@@ -75,8 +69,7 @@ final class Session {
         screen = .draft(DraftModel(sources: urls, options: preferences.packing, compressesRar: toolbox.rar != nil))
     }
 
-    /// "Compress to ZIP" from the Finder: no questions asked, and the result
-    /// appears where the files are.
+    /// For the Finder menu: default options, the result goes next to the source.
     func zipAtOnce(_ urls: [URL]) {
         guard work == nil, !urls.isEmpty else { return }
         let draft = DraftModel(sources: urls, options: PackingOptions())
@@ -96,7 +89,7 @@ final class Session {
         }
     }
 
-    // MARK: Going back
+    // MARK: Navigation
 
     func goBack() {
         guard work == nil else { return }
@@ -152,8 +145,7 @@ final class Session {
         }
     }
 
-    /// The window shows what is really in the finished file, not what was
-    /// supposed to get there.
+    /// Shows what is in the file, not what was planned.
     private nonisolated static func readBack(
         _ archive: PackedArchive, password: String?, toolbox: Toolbox
     ) async throws -> Finished {
@@ -190,7 +182,6 @@ final class Session {
             let result = try await Extractor(toolbox: toolbox).extract(
                 url, contents: contents, password: password, selection: selection.sorted(), into: folder,
                 progress: report)
-            // Only a complete, undamaged copy justifies throwing the archive away.
             if trash, result.damaged.isEmpty { try? FileManager.default.trashItem(at: url, resultingItemURL: nil) }
             return result
         } then: { [weak self] result in
@@ -207,7 +198,6 @@ final class Session {
         }
     }
 
-    /// Makes a clean copy of an archive whose names would break on Windows.
     func makeReadableCopy(_ model: ArchiveModel) {
         guard let contents = model.contents else { return }
         pending = { [weak self] in self?.makeReadableCopy(model) }
@@ -218,9 +208,8 @@ final class Session {
         let name = ArchiveNaming.baseName(of: url) + " (Windows)"
         let folder = model.folder
         var options = PackingOptions(password: password)
-        // Keep the kind of protection the recipient was expecting.
         if contents.windowsReport?.encryption == .zipCrypto { options.zipProtection = .zipCrypto }
-        // ZIP cannot carry a password with Cyrillic letters.
+        // ZIP has no agreed encoding for non-ASCII passwords.
         if let password, !PasswordCheck.check(password, for: .zip).isUsable { options.format = .sevenZip }
         let final = options
         run(.converting, archive: model) { report in
@@ -232,11 +221,10 @@ final class Session {
         }
     }
 
-    // MARK: Looking at single files
+    // MARK: Preview
 
     enum Look { case quickLook, defaultApp }
 
-    /// Shows one file without unpacking the rest.
     func look(at node: ArchiveNode, _ look: Look) {
         guard work == nil, !node.isDirectory else { return }
         switch screen {
@@ -268,8 +256,6 @@ final class Session {
         }
     }
 
-    /// What dragging a file out to the Finder needs, or `nil` when the file
-    /// cannot be unpacked yet.
     func dragSource(for node: ArchiveNode) -> DragSource? {
         guard work == nil, case .archive(let model) = screen, let contents = model.contents, !model.needsPassword
         else { return nil }
@@ -289,7 +275,6 @@ final class Session {
 
     // MARK: Password
 
-    /// The password has been typed: carry on with what needed it, or unpack.
     func continueWithPassword(for model: ArchiveModel) {
         guard model.usablePassword != nil else { return }
         if let pending { pending() } else { unpack(model) }
@@ -313,7 +298,6 @@ final class Session {
         temporary = []
     }
 
-    /// Shows progress while `operation` runs and passes its result on.
     private func run<Result: Sendable>(
         _ kind: Work.Kind, archive: ArchiveModel? = nil,
         _ operation: @escaping @Sendable (@escaping WorkProgress) async throws -> Result,
@@ -330,12 +314,11 @@ final class Session {
                 pending = nil
                 archive?.acceptPassword()
                 finish(result)
-                // Long jobs end while the user is elsewhere.
                 if !NSApp.isActive, !NSApp.windows.allSatisfy({ !$0.isVisible }) {
                     NSApp.requestUserAttention(.informationalRequest)
                 }
             } catch is CancellationError {
-                // Back to where it started; nothing was left on disk.
+                // The screen stays as it was.
             } catch let error as ArchiveError {
                 if let archive, error == .wrongPassword || error == .passwordRequired {
                     archive.rejectPassword()
@@ -345,7 +328,7 @@ final class Session {
             } catch {
                 problem = .failed(error.localizedDescription)
             }
-            // `finish` may have started something else.
+            // `finish` may have started other work.
             guard self.work === work || self.work == nil else { return }
             self.work = nil
             running = nil
@@ -353,7 +336,6 @@ final class Session {
     }
 }
 
-/// Everything needed to unpack one row somewhere else, away from the main actor.
 struct DragSource: Sendable {
     let toolbox: Toolbox
     let archive: URL

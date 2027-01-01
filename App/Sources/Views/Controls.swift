@@ -2,7 +2,6 @@ import AppKit
 import KorobkaCore
 import SwiftUI
 
-/// A label on the left, a control on the right.
 struct OptionRow<Control: View>: View {
     private let title: LocalizedStringKey
     private let control: Control
@@ -23,7 +22,6 @@ struct OptionRow<Control: View>: View {
     }
 }
 
-/// A short explanation under a control.
 struct Note: View {
     enum Tone { case plain, problem }
 
@@ -43,7 +41,6 @@ struct Note: View {
     }
 }
 
-/// A button as wide as the panel, so no label is ever cut.
 struct WideButton: View {
     private let title: LocalizedStringKey
     private let isProminent: Bool
@@ -70,7 +67,6 @@ struct WideButton: View {
     }
 }
 
-/// Says that the password is on the clipboard: nothing else on screen changes.
 struct CopyPasswordButton: View {
     let model: ArchiveModel
     @State private var isCopied = false
@@ -88,10 +84,8 @@ struct CopyPasswordButton: View {
     }
 }
 
-/// Where the result goes: next to the original, a usual place or anywhere else.
 struct FolderMenu: View {
     @Binding var folder: URL
-    /// The folder the files or the archive came from.
     let home: URL?
 
     var body: some View {
@@ -117,8 +111,7 @@ struct FolderMenu: View {
 }
 
 extension View {
-    /// Runs `action` whenever the user comes back to the app, for example from
-    /// System Settings.
+    /// For state that changes in System Settings.
     func followsActivation(_ action: @escaping @MainActor () -> Void) -> some View {
         onReceive(NotificationCenter.default.publisher(for: NSApplication.didBecomeActiveNotification)) { _ in
             action()
@@ -128,8 +121,7 @@ extension View {
 
 // MARK: - Password
 
-/// Password for a new archive. Readable from the start: a typo here would lock
-/// the files for good.
+/// Visible by default: a typo here cannot be undone.
 struct NewPasswordField: View {
     @Bindable var draft: DraftModel
     @State private var isVisible = true
@@ -146,6 +138,7 @@ struct NewPasswordField: View {
                     }
                 }
                 .textFieldStyle(.roundedBorder)
+                .autocorrectionDisabled()
                 .focused($isFocused)
                 Button(isVisible ? "Hide Password" : "Show Password", systemImage: isVisible ? "eye.slash" : "eye") {
                     isVisible.toggle()
@@ -162,15 +155,13 @@ struct NewPasswordField: View {
         }
         .task {
             guard draft.password.isEmpty else { return }
-            // Asked for right away, the focus goes to the first field instead,
-            // and the password ends up in the archive's name.
+            // Set at once, the focus is taken over by the first field in the window.
             try? await Task.sleep(for: .milliseconds(60))
             isFocused = true
         }
     }
 }
 
-/// Password of an existing archive.
 struct PasswordPrompt: View {
     @Bindable var model: ArchiveModel
     let submit: () -> Void
@@ -193,7 +184,7 @@ struct PasswordPrompt: View {
 
 @MainActor
 enum Clipboard {
-    /// Clipboard managers that respect the convention will not keep the password.
+    /// Clipboard managers skip concealed items, see http://nspasteboard.org.
     static func copySecret(_ text: String) {
         let item = NSPasteboardItem()
         item.setString(text, forType: .string)
@@ -206,7 +197,6 @@ enum Clipboard {
 // MARK: - Files
 
 extension View {
-    /// Takes files dropped anywhere on this part of the window.
     func acceptsFiles() -> some View { modifier(FileDrop()) }
 }
 
@@ -262,7 +252,7 @@ enum FilePanels {
 }
 
 extension URL {
-    /// The name the Finder shows, such as «Загрузки» for Downloads.
+    /// Localized, as in the Finder.
     var displayName: String { FileManager.default.displayName(atPath: path) }
 }
 

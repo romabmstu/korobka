@@ -2,7 +2,6 @@ import AppKit
 import Observation
 import UniformTypeIdentifiers
 
-/// Whether double-clicked archives open in Korobka.
 @MainActor
 @Observable
 final class DefaultApp {

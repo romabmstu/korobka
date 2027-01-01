@@ -1,12 +1,11 @@
 import Foundation
 import KorobkaCore
 
-/// Files as the list shows them. Every tree is distinct, so the list can tell a
-/// new one from the one on screen without comparing thousands of rows.
+/// `id` tells the list when to reload without comparing the nodes.
 struct FileTree: Sendable {
     let id = UUID()
     let nodes: [ArchiveNode]
-    /// Original names of the files that get a new one, by path in the archive.
+    /// Path in the archive to the name on disk, for renamed files.
     let originalNames: [String: String]
     let fileCount: Int
     let size: Int64
@@ -40,12 +39,10 @@ struct FileTree: Sendable {
 
     var isEmpty: Bool { nodes.isEmpty }
 
-    /// Every file whose name contains `query`, as a flat list.
     func matching(_ query: String) -> FileTree {
         var found: [ArchiveNode] = []
         func search(_ nodes: [ArchiveNode]) {
             for node in nodes {
-                // A flat list of a huge archive is no easier to read than the archive.
                 if found.count >= 1000 { return }
                 if node.name.localizedStandardContains(query) { found.append(ArchiveNode(leafOf: node)) }
                 search(node.children ?? [])

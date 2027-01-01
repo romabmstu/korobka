@@ -3,7 +3,6 @@ import KorobkaEngine
 import QuickLook
 import SwiftUI
 
-/// The main part of a window: the files, or an invitation to bring some.
 struct ContentView: View {
     @Environment(Session.self) private var session
 
@@ -53,7 +52,6 @@ private struct StartView: View {
     }
 }
 
-/// Shown until the items in the Finder's context menu are switched on.
 private struct FinderMenuOffer: View {
     @State private var menu = FinderMenuStatus()
 
@@ -119,7 +117,6 @@ private struct ArchiveFiles: View {
     }
 }
 
-/// Even the names of the files are encrypted.
 private struct LockedView: View {
     @Bindable var model: ArchiveModel
 
@@ -137,7 +134,7 @@ private struct LockedView: View {
                         .disabled(model.password.isEmpty)
                 }
                 .controlSize(.large)
-                // Takes up space at all times, so nothing jumps.
+                // Always laid out, so that the form does not jump.
                 Note("Wrong password. Check the keyboard layout and Caps Lock.", tone: .problem)
                     .opacity(model.passwordWasWrong ? 1 : 0)
                     .accessibilityHidden(!model.passwordWasWrong)
@@ -162,7 +159,6 @@ private struct FailedView: View {
     }
 }
 
-/// A few words in the middle of an empty window.
 private struct Message<Actions: View>: View {
     let symbol: String
     let title: LocalizedStringKey
@@ -196,7 +192,7 @@ private struct Message<Actions: View>: View {
         }
         .multilineTextAlignment(.center)
         .padding(24)
-        // A little above the middle looks like the middle.
+        // Optical centre.
         .padding(.bottom, 40)
     }
 }

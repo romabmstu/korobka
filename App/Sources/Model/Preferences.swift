@@ -3,15 +3,13 @@ import KorobkaCore
 import Observation
 
 enum OpenAction: String, CaseIterable, Identifiable {
-    /// Show what is inside and wait.
     case show
-    /// Unpack next to the archive right away, like Archive Utility.
     case unpack
 
     var id: String { rawValue }
 }
 
-/// User settings backed by `UserDefaults`. Every property writes through on change.
+/// Writes through to `UserDefaults`.
 @MainActor
 @Observable
 final class Preferences {
@@ -20,11 +18,10 @@ final class Preferences {
     private let defaults: UserDefaults
 
     var openAction: OpenAction { didSet { defaults.set(openAction.rawValue, forKey: Key.openAction) } }
-    /// Show unpacked files in the Finder.
     var revealsResult: Bool { didSet { defaults.set(revealsResult, forKey: Key.revealsResult) } }
     var trashesUnpacked: Bool { didSet { defaults.set(trashesUnpacked, forKey: Key.trashesUnpacked) } }
 
-    /// The last used packing options. A password is never stored.
+    /// Never includes the password.
     var packing: PackingOptions {
         didSet {
             defaults.set(packing.format.rawValue, forKey: Key.format)
@@ -51,7 +48,7 @@ final class Preferences {
         )
     }
 
-    /// Encoding to assume for old archives when nothing else gives it away.
+    /// For old ZIP archives when detection finds nothing.
     static var fallbackCodePage: CodePage {
         switch Locale.current.language.languageCode?.identifier {
         case "ru", "uk", "be", "bg", "sr", "mk", "kk", "ky", "mn", "tg": .dosCyrillic

@@ -2,8 +2,6 @@ import AppKit
 import KorobkaCore
 import SwiftUI
 
-/// One window with its own session, so an archive can be opened while another
-/// is still being packed.
 @MainActor
 final class SessionWindowController: NSObject {
     let session: Session
@@ -41,6 +39,8 @@ final class SessionWindowController: NSObject {
         window.titlebarSeparatorStyle = .none
         window.isReleasedWhenClosed = false
         window.tabbingMode = .disallowed
+        // Saved state could include the password.
+        window.isRestorable = false
         window.contentMinSize = NSSize(width: 420 + Self.panelWidth, height: 480)
         window.setContentSize(NSSize(width: 840, height: 580))
         window.delegate = self
@@ -61,13 +61,13 @@ final class SessionWindowController: NSObject {
         NSApp.activate()
         if !isFollowing {
             isFollowing = true
-            // The panel opens in a window that has its final layout.
+            // The inspector gets a wrong width if it opens before the first layout.
             window.layoutIfNeeded()
             follow()
         }
     }
 
-    /// Works for a window that has never been shown, too.
+    /// `performClose` does nothing for a window that has never been visible.
     private func close() {
         if window.isVisible {
             window.performClose(nil)
@@ -77,9 +77,8 @@ final class SessionWindowController: NSObject {
         }
     }
 
-    // MARK: Following the session
+    // MARK: Observation
 
-    /// Runs `refresh` now and after every change of what it has read.
     private func follow() {
         withObservationTracking {
             refresh()
@@ -111,8 +110,7 @@ final class SessionWindowController: NSObject {
             showsPanel = isReady
         }
         window.subtitle = files.map(Self.summary) ?? ""
-        // Not animated: an archive may open while the panel is still sliding
-        // away, and AppKit would then leave it closed.
+        // Not animated: AppKit ignores the change while the previous animation runs.
         if inspector.isCollapsed == showsPanel { inspector.isCollapsed = !showsPanel }
         window.toolbar?.items.forEach { $0.isEnabled = isEnabled($0.itemIdentifier) }
     }
@@ -122,8 +120,6 @@ final class SessionWindowController: NSObject {
         guard files.fileCount > 0 else { return "" }
         return String(localized: "\(files.fileCount) files") + ", " + files.size.fileSize
     }
-
-    // MARK: State of the commands
 
     private var draft: DraftModel? {
         if case .draft(let draft) = session.screen { draft } else { nil }
@@ -231,7 +227,7 @@ extension SessionWindowController: NSSearchFieldDelegate {
         archive?.query = field.stringValue
     }
 
-    /// Return in the search field must not unpack anything.
+    /// Return would trigger the default button of the window.
     func control(_ control: NSControl, textView: NSTextView, doCommandBy command: Selector) -> Bool {
         command == #selector(NSResponder.insertNewline(_:))
     }
@@ -239,8 +235,7 @@ extension SessionWindowController: NSSearchFieldDelegate {
 
 // MARK: - Commands
 
-/// The window's delegate is a part of the responder chain, so items of the main
-/// menu find these methods in the front window.
+/// Menu items reach these through the responder chain.
 extension SessionWindowController: NSMenuItemValidation {
     @objc func goBack() { session.goBack() }
 
@@ -291,7 +286,6 @@ extension SessionWindowController: NSWindowDelegate {
         confirmClosing()
     }
 
-    /// Asks before anything is lost.
     func confirmClosing() -> Bool {
         if session.work != nil { return ClosingGuard.confirmStopping() }
         guard let archive, archive.isPasswordAtRisk else { return true }
@@ -305,7 +299,7 @@ extension SessionWindowController: NSWindowDelegate {
 
     func windowWillClose(_ notification: Notification) {
         session.close()
-        // AppKit is still using the window; let it finish before letting go.
+        // AppKit still uses the window at this point.
         Task { onClose(self) }
     }
 }

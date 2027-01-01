@@ -2,7 +2,6 @@ import KorobkaCore
 import KorobkaEngine
 import SwiftUI
 
-/// The panel on the right: everything about the archive itself.
 struct InspectorView: View {
     @Environment(Session.self) private var session
 
@@ -29,8 +28,6 @@ struct InspectorView: View {
     static let width: CGFloat = 288
 }
 
-/// Settings on top, buttons at the bottom. While something runs, its progress
-/// takes the place of the buttons.
 struct InspectorPane<Content: View, Buttons: View>: View {
     @Environment(Session.self) private var session
     @ViewBuilder var content: Content
@@ -42,14 +39,11 @@ struct InspectorPane<Content: View, Buttons: View>: View {
                 VStack(alignment: .leading, spacing: 18) { content }
                     .padding(.horizontal, 16)
                     .padding(.vertical, 12)
-                    // Not `maxWidth`: in a window that opens with files already
-                    // in it, the scroll view offers its contents too much, and
-                    // they keep the wrong width until something changes.
+                    // `maxWidth` gives a wrong width when the window opens with files in it.
                     .frame(width: InspectorView.width, alignment: .leading)
             }
             .scrollBounceBehavior(.basedOnSize)
-            // Touching the toolbar, the scroll view would slide under it and hide
-            // its first lines when the panel appears.
+            // Without a gap the content scrolls under the toolbar.
             .padding(.top, 1)
             .disabled(session.work != nil)
 
@@ -81,8 +75,7 @@ private struct WorkProgressView: View {
                         .monospacedDigit()
                 }
             }
-            // Zero instead of an endless animation, which runs on for a while
-            // after the real numbers have come.
+            // An indeterminate bar goes on animating after the first value arrives.
             ProgressView(value: work.fraction ?? 0)
                 .progressViewStyle(.linear)
                 .labelsHidden()
@@ -92,8 +85,6 @@ private struct WorkProgressView: View {
     }
 }
 
-/// Icon, name and size of the archive in hand. The icon can be dragged into a
-/// chat or an email.
 struct ArchiveHeading<Details: View>: View {
     let file: URL
     @ViewBuilder var details: Details

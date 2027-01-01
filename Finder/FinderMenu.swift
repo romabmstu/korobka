@@ -2,14 +2,11 @@ import Cocoa
 import FinderSync
 import KorobkaCore
 
-/// Korobka's items in the Finder's context menu.
-///
-/// Runs inside the Finder's sandboxed helper process, so it only notes what was
-/// chosen and wakes the app up.
+/// Runs sandboxed in a process of its own: records the selection and opens the app.
 final class FinderMenu: FIFinderSync {
     override init() {
         super.init()
-        // The menu is wanted everywhere, not just in some synchronized folder.
+        // Everywhere, not just in a synchronized folder.
         FIFinderSyncController.default().directoryURLs = [URL(fileURLWithPath: "/")]
     }
 
@@ -39,7 +36,7 @@ final class FinderMenu: FIFinderSync {
         }
     }
 
-    /// The Finder rebuilds the menu on its side and keeps only the selectors.
+    /// The Finder copies the menu and keeps only the selectors.
     private func action(of command: FinderRequest.Command) -> Selector {
         switch command {
         case .newArchive: return #selector(startArchive)
@@ -59,12 +56,13 @@ final class FinderMenu: FIFinderSync {
         guard !paths.isEmpty else { return }
         do {
             let link = try FinderRequest(command, paths: paths).save()
-            // Korobka.app/Contents/PlugIns/KorobkaFinder.appex: exactly the app
-            // this menu belongs to, should there be several copies.
+            // The copy of the app this extension belongs to.
             let app = Bundle.main.bundleURL
                 .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
             NSWorkspace.shared.open([link], withApplicationAt: app, configuration: .init()) { _, error in
-                if let error { NSLog("Korobka did not open: %@", error.localizedDescription) }
+                guard let error else { return }
+                NSLog("Korobka did not open: %@", error.localizedDescription)
+                FinderRequest.take(link)
             }
         } catch {
             NSLog("The command was not passed on: %@", error.localizedDescription)

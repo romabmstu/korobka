@@ -2,23 +2,20 @@ import AppKit
 import KorobkaCore
 import SwiftUI
 
-/// What can be done with files in the list. A missing action disappears from
-/// the menu and the keyboard.
+/// `nil` removes an action from the menu and the keyboard.
 struct FileListActions {
     var open: (ArchiveNode) -> Void
     var quickLook: (ArchiveNode) -> Void
     var unpack: ((Set<String>) -> Void)?
     var remove: ((Set<String>) -> Void)?
-    /// Unpacks a file dragged out to the Finder.
     var drag: (ArchiveNode) -> DragSource? = { _ in nil }
 }
 
-/// The table of files: an `NSOutlineView`, because it stays quick with a
-/// hundred thousand files and can hand them over to the Finder.
+/// `NSOutlineView` rather than `Table`: it copes with 100,000 rows and supports
+/// file promises.
 struct FileList: NSViewRepresentable {
     let files: FileTree
     @Binding var selection: Set<String>
-    /// Search results come from different folders, so say which.
     var showsParents = false
     let actions: FileListActions
 
@@ -41,7 +38,7 @@ struct FileList: NSViewRepresentable {
     }
 }
 
-/// One row. The outline view needs objects, and equal ones for equal files.
+/// Outline views identify items with `isEqual`.
 final class FileRow: NSObject {
     let node: ArchiveNode
     private let order: FileOrder
@@ -66,9 +63,8 @@ struct FileOrder: Equatable {
     var key = Key.name
     var isAscending = true
 
-    /// Folders stay on top, as in the Finder's lists of archives.
     func sorted(_ nodes: [ArchiveNode]) -> [ArchiveNode] {
-        // The tree already comes in this order.
+        // `ArchiveNode.tree` sorts this way already.
         if key == .name, isAscending { return nodes }
         return nodes.sorted { first, second in
             if first.isDirectory != second.isDirectory { return first.isDirectory }

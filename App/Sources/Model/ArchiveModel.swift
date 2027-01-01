@@ -3,13 +3,12 @@ import KorobkaCore
 import KorobkaEngine
 import Observation
 
-/// An archive on disk: opened by the user or just created here.
 @MainActor
 @Observable
 final class ArchiveModel {
     enum State {
         case loading
-        /// The list of files itself is encrypted.
+        /// File names are encrypted as well.
         case locked
         case ready(ArchiveContents)
         case failed(ArchiveError)
@@ -17,11 +16,10 @@ final class ArchiveModel {
 
     let url: URL
     let fileSize: Int64
-    /// Set for an archive that was created in this window.
     let created: PackedArchive?
     private(set) var state: State
     private(set) var files = FileTree()
-    /// What the list shows: everything or only the matches.
+    /// `files` filtered by `query`.
     private(set) var visibleFiles = FileTree()
     var selection: Set<String> = []
     var query = "" {
@@ -29,16 +27,13 @@ final class ArchiveModel {
     }
 
     var password = ""
-    /// The password opened something, so there is no reason to ask again.
     private(set) var isPasswordAccepted = false
     private(set) var passwordWasWrong = false
-    /// A generated password nobody has copied yet. Closing the window would lose
-    /// it, and the archive with it.
+    /// Generated here and not copied yet.
     private(set) var isPasswordAtRisk = false
-    /// Grows every time the password field should take the keyboard.
+    /// Incremented to move the focus to the password field.
     private(set) var passwordRequests = 0
 
-    /// Where to unpack.
     var folder: URL
     var unpacked: ExtractionResult?
 
@@ -55,7 +50,6 @@ final class ArchiveModel {
         folder = Self.suggestedFolder(for: first)
     }
 
-    /// An archive that has just been created and read back.
     init(
         created archive: PackedArchive, contents: ArchiveContents, password: String?, isGenerated: Bool,
         toolbox: Toolbox
@@ -78,12 +72,10 @@ final class ArchiveModel {
         if case .ready(let contents) = state { contents } else { nil }
     }
 
-    /// Contents are encrypted and nothing has opened them yet.
     var needsPassword: Bool { contents?.isEncrypted == true && !isPasswordAccepted }
 
     var usablePassword: String? { password.isEmpty ? nil : password }
 
-    /// Reads the list of files. Returns once the state has settled.
     func load(codePage: CodePage? = nil) async {
         loading?.cancel()
         let task = Task { await read(codePage: codePage) }
@@ -96,7 +88,6 @@ final class ArchiveModel {
         isPasswordAtRisk = false
     }
 
-    /// The user knows and does not mind; quitting must not ask again.
     func giveUpPassword() {
         isPasswordAtRisk = false
     }
@@ -124,7 +115,7 @@ final class ArchiveModel {
                 url, password: usablePassword, codePage: codePage, fallback: Preferences.fallbackCodePage)
             let files = await Task.detached(priority: .userInitiated) { FileTree(contents) }.value
             guard !Task.isCancelled else { return }
-            // The list opened only because the password was right.
+            // File names were encrypted, so the password must be right.
             if case .locked = state { acceptPassword() }
             self.files = files
             selection = []
@@ -151,8 +142,7 @@ final class ArchiveModel {
         visibleFiles = query.isEmpty ? files : files.matching(query)
     }
 
-    /// Next to the archive, or Downloads when that place is read-only, such as
-    /// a disk image.
+    /// Downloads if the archive is on a read-only volume.
     private static func suggestedFolder(for archive: URL) -> URL {
         let parent = archive.deletingLastPathComponent()
         return FileManager.default.isWritableFile(atPath: parent.path) ? parent : .downloadsDirectory

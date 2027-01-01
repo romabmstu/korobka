@@ -1,8 +1,7 @@
 import AppKit
 import UniformTypeIdentifiers
 
-/// A file dragged out of an archive. It is unpacked only once the Finder says
-/// where it should go.
+/// Unpacks a dragged file once the Finder says where to.
 final class FilePromise: NSObject, NSFilePromiseProviderDelegate {
     private let source: DragSource
     private let queue = OperationQueue()
@@ -17,7 +16,7 @@ final class FilePromise: NSObject, NSFilePromiseProviderDelegate {
         let type = source.node.isDirectory ? UTType.folder : UTType(filenameExtension: name.pathExtension) ?? .data
         let promise = FilePromise(source)
         let provider = NSFilePromiseProvider(fileType: type.identifier, delegate: promise)
-        // The delegate is weak; this keeps it alive as long as the drag.
+        // The provider does not retain its delegate.
         provider.userInfo = promise
         return provider
     }
@@ -43,7 +42,7 @@ final class FilePromise: NSObject, NSFilePromiseProviderDelegate {
         }
     }
 
-    /// AppKit accepts the call on any thread but does not say so in its types.
+    /// AppKit allows the call on any thread but does not mark the handler `Sendable`.
     private struct Completion: @unchecked Sendable {
         let call: ((any Error)?) -> Void
         init(_ call: @escaping ((any Error)?) -> Void) { self.call = call }
