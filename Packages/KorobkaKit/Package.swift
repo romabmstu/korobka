@@ -11,6 +11,7 @@ let package = Package(
     targets: [
         .target(name: "KorobkaCore"),
         .target(name: "KorobkaEngine", dependencies: ["KorobkaCore"]),
+        .executableTarget(name: "sign-update", dependencies: ["KorobkaCore"], path: "Sources/SignUpdate"),
         .target(name: "TestSupport", path: "Tests/Support"),
         .testTarget(name: "KorobkaCoreTests", dependencies: ["KorobkaCore", "TestSupport"]),
         .testTarget(name: "KorobkaEngineTests", dependencies: ["KorobkaEngine", "TestSupport"]),
