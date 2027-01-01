@@ -39,13 +39,26 @@ jobs:
             MARKETING_VERSION="${GITHUB_REF_NAME#v}" CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" \
             -quiet build
 
+      - name: Sign
+        env:
+          SIGNING_P12: ${{ secrets.SIGNING_P12 }}
+          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+        run: scripts/sign.sh build/Build/Products/Release/Korobka.app
+
+      - name: Check that it starts
+        run: scripts/check-launch.sh build/Build/Products/Release/Korobka.app
+
       - name: Package
+        env:
+          UPDATE_KEY: ${{ secrets.UPDATE_KEY }}
         run: scripts/package.sh build/Build/Products/Release/Korobka.app out
 
       - name: Attest build provenance
         uses: actions/attest-build-provenance@8beda2b7ed98355c0e97c0a63bec38ae472e66c4 # v4
         with:
-          subject-path: out/Korobka.dmg
+          subject-path: |
+            out/Korobka.dmg
+            out/Korobka.zip
 
       - name: Release notes
         run: |
@@ -58,7 +71,7 @@ jobs:
 
           ### Install
 
-          Open `Korobka.dmg` and drag Korobka to Applications. Korobka is not notarized by Apple, so macOS blocks the first launch. Run this once in Terminal:
+          Korobka 0.1.2 and later updates itself. To install it for the first time, open `Korobka.dmg` and drag Korobka to Applications. Korobka is not notarized by Apple, so macOS blocks the first launch. Run this once in Terminal:
 
           ```sh
           xattr -dr com.apple.quarantine /Applications/Korobka.app
@@ -69,5 +82,6 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "$GITHUB_REF_NAME" out/Korobka.dmg out/Korobka.dmg.sha256 \
+          gh release create "$GITHUB_REF_NAME" \
+            out/Korobka.dmg out/Korobka.dmg.sha256 out/Korobka.zip out/update.json \
             --title "Korobka ${GITHUB_REF_NAME#v}" --notes-file notes.md --verify-tag

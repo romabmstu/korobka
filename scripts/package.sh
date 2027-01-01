@@ -1,7 +1,8 @@
 #!/bin/bash
-# Puts a built app into a disk image with a link to Applications.
+# Makes the files of a release: a disk image with a link to Applications, and an
+# archive with its signed description for installed copies.
 #
-#   scripts/package.sh <Korobka.app> <out-dir>
+#   UPDATE_KEY=<base64> scripts/package.sh <Korobka.app> <out-dir>
 set -euo pipefail
 
 app="$1"; out="$2"
@@ -62,3 +63,6 @@ if ! { designed && sound; }; then
   sound
 fi
 (cd "$out" && shasum -a 256 Korobka.dmg > Korobka.dmg.sha256)
+
+ditto -c -k --keepParent "$app" "$out/Korobka.zip"
+swift run --package-path "$root/Packages/KorobkaKit" sign-update "$out/Korobka.zip" "$app" "$out/update.json"

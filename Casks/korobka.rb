@@ -1,12 +1,13 @@
 cask "korobka" do
-  version "0.1.1"
-  sha256 "f0f320a725de0b9011cbc88ef78a5e7d81984c3528d0b58546b699c92b859ada"
+  version :latest
+  sha256 :no_check
 
-  url "https://github.com/romabmstu/korobka/releases/download/v#{version}/Korobka.dmg"
+  url "https://github.com/romabmstu/korobka/releases/latest/download/Korobka.dmg"
   name "Korobka"
   desc "Archiver that keeps file names readable on Windows"
   homepage "https://romabmstu.github.io/korobka/"
 
+  auto_updates true
   depends_on macos: ">= :sonoma"
 
   app "Korobka.app"
