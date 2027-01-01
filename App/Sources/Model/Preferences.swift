@@ -20,6 +20,9 @@ final class Preferences {
     var openAction: OpenAction { didSet { defaults.set(openAction.rawValue, forKey: Key.openAction) } }
     var revealsResult: Bool { didSet { defaults.set(revealsResult, forKey: Key.revealsResult) } }
     var trashesUnpacked: Bool { didSet { defaults.set(trashesUnpacked, forKey: Key.trashesUnpacked) } }
+    var updatesAutomatically: Bool {
+        didSet { defaults.set(updatesAutomatically, forKey: Key.updatesAutomatically) }
+    }
 
     /// Never includes the password.
     var packing: PackingOptions {
@@ -41,6 +44,7 @@ final class Preferences {
         openAction = stored(Key.openAction, .show)
         revealsResult = flag(Key.revealsResult, true)
         trashesUnpacked = flag(Key.trashesUnpacked, false)
+        updatesAutomatically = flag(Key.updatesAutomatically, true)
         packing = PackingOptions(
             format: stored(Key.format, .zip),
             level: stored(Key.level, .normal),
@@ -65,6 +69,7 @@ final class Preferences {
         static let openAction = "openAction"
         static let revealsResult = "revealsResult"
         static let trashesUnpacked = "trashesUnpacked"
+        static let updatesAutomatically = "updatesAutomatically"
         static let format = "format"
         static let level = "level"
         static let zipProtection = "zipProtection"

@@ -8,17 +8,20 @@ struct ContentView: View {
 
     var body: some View {
         @Bindable var session = session
-        screen
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .acceptsFiles()
-            .quickLookPreview($session.preview)
-            .alert(
-                session.problem?.title ?? "", isPresented: $session.isShowingProblem, presenting: session.problem
-            ) { _ in
-                Button("OK") {}
-            } message: { problem in
-                Text(verbatim: problem.advice)
-            }
+        VStack(spacing: 0) {
+            screen
+                .frame(maxWidth: .infinity, maxHeight: .infinity)
+            UpdateBanner()
+        }
+        .acceptsFiles()
+        .quickLookPreview($session.preview)
+        .alert(
+            session.problem?.title ?? "", isPresented: $session.isShowingProblem, presenting: session.problem
+        ) { _ in
+            Button("OK") {}
+        } message: { problem in
+            Text(verbatim: problem.advice)
+        }
     }
 
     @ViewBuilder private var screen: some View {

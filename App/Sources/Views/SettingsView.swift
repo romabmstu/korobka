@@ -32,6 +32,7 @@ struct SettingsView: View {
                 Toggle("Show the files in Finder", isOn: $preferences.revealsResult)
                 Toggle("Move the archive to the Trash", isOn: $preferences.trashesUnpacked)
             }
+            UpdateSettings(preferences: preferences)
         }
         .formStyle(.grouped)
         .frame(width: 460)

@@ -22,6 +22,11 @@ enum MainMenu {
         menu.addItem(
             withTitle: String(localized: "About Korobka"),
             action: #selector(NSApplication.orderFrontStandardAboutPanel(_:)), keyEquivalent: "")
+        if Updates.shared.isAvailable {
+            add(
+                String(localized: "Check for Updates…"), #selector(AppDelegate.checkForUpdates), "", to: menu,
+                target: target)
+        }
         menu.addItem(.separator())
         add(String(localized: "Settings…"), #selector(AppDelegate.showSettings), ",", to: menu, target: target)
         menu.addItem(.separator())

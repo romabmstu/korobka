@@ -1,6 +1,16 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "%@ will be installed when you quit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ установится при выходе"
+          }
+        }
+      }
+    },
     "%@, %@ unpacked": {
       "localizations": {
         "ru": {
@@ -501,6 +511,26 @@
         }
       }
     },
+    "Check Now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить"
+          }
+        }
+      }
+    },
+    "Check for Updates…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Проверить обновления…"
+          }
+        }
+      }
+    },
     "Check the keyboard layout and Caps Lock, then try again.": {
       "localizations": {
         "ru": {
@@ -517,6 +547,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Проверка архива…"
+          }
+        }
+      }
+    },
+    "Checking…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Идёт проверка…"
           }
         }
       }
@@ -651,6 +691,16 @@
         }
       }
     },
+    "Could not connect to GitHub. Check the connection and try again.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нет связи с GitHub. Проверьте интернет и попробуйте ещё раз."
+          }
+        }
+      }
+    },
     "Create Archive": {
       "localizations": {
         "ru": {
@@ -767,6 +817,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Скачайте Korobka ещё раз и замените эту копию."
+          }
+        }
+      }
+    },
+    "Downloading %@…": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Загрузка %@…"
           }
         }
       }
@@ -961,6 +1021,16 @@
         }
       }
     },
+    "Install new versions automatically": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ставить новые версии автоматически"
+          }
+        }
+      }
+    },
     "It may not have downloaded completely. Try downloading it again or ask for a new copy.": {
       "localizations": {
         "ru": {
@@ -1001,6 +1071,16 @@
         }
       }
     },
+    "Korobka %@ will be installed when you quit": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Korobka %@ установится при выходе"
+          }
+        }
+      }
+    },
     "Korobka Website": {
       "localizations": {
         "ru": {
@@ -1037,6 +1117,16 @@
           "stringUnit": {
             "state": "translated",
             "value": "Дополнительно"
+          }
+        }
+      }
+    },
+    "Move Korobka to the Applications folder and open it from there.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перенесите Korobka в «Программы» и откройте оттуда."
           }
         }
       }
@@ -1351,6 +1441,16 @@
         }
       }
     },
+    "Restart Now": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Перезапустить"
+          }
+        }
+      }
+    },
     "Right-click menu in Finder": {
       "localizations": {
         "ru": {
@@ -1651,6 +1751,16 @@
         }
       }
     },
+    "The new version is damaged. Try again later or download it from the website.": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Новая версия повреждена. Попробуйте позже или скачайте её с сайта."
+          }
+        }
+      }
+    },
     "The password contains a line break. Type it again.": {
       "localizations": {
         "ru": {
@@ -1791,6 +1901,16 @@
         }
       }
     },
+    "This is the latest version": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Это последняя версия"
+          }
+        }
+      }
+    },
     "This kind of archive is not supported": {
       "localizations": {
         "ru": {
@@ -1901,12 +2021,32 @@
         }
       }
     },
+    "Updates": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Обновления"
+          }
+        }
+      }
+    },
     "Use Korobka": {
       "localizations": {
         "ru": {
           "stringUnit": {
             "state": "translated",
             "value": "Назначить Korobka"
+          }
+        }
+      }
+    },
+    "Version %@": {
+      "localizations": {
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Версия %@"
           }
         }
       }

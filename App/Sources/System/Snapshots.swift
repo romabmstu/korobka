@@ -65,6 +65,12 @@
             try await capture("start-dark")
             NSApp.appearance = nil
 
+            Updates.shared.pretend(.ready("9.9"))
+            try await capture("start-update")
+            _ = try await newDraft([samples])
+            try await capture("draft-update")
+            session.goBack()
+
             let settings = SettingsWindowController()
             settings.show()
             if let window = settings.window { try await capture("settings", window) }

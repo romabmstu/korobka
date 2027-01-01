@@ -7,6 +7,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var toolbox: Toolbox?
     private var windows: [SessionWindowController] = []
     private let settings = SettingsWindowController()
+    private let updates = Updates.shared
     private var servicesProvider: ServicesProvider?
     private var isStopping = false
 
@@ -42,6 +43,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Refreshes the Services menu after an install or update.
         NSUpdateDynamicServices()
         if windows.isEmpty { newWindow() }
+        updates.start()
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
@@ -56,13 +58,21 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         return true
     }
 
-    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+    func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool {
+        quitWithoutWindows()
+        return false
+    }
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         guard !isStopping else { return .terminateCancel }
-        guard windows.allSatisfy({ $0.session.work != nil || $0.confirmClosing() }) else { return .terminateCancel }
-        guard windows.contains(where: { $0.session.work != nil }) else { return .terminateNow }
-        guard ClosingGuard.confirmStopping() else { return .terminateCancel }
+        let isWorking = windows.contains { $0.session.work != nil }
+        guard windows.allSatisfy({ $0.session.work != nil || $0.confirmClosing() }),
+            !isWorking || ClosingGuard.confirmStopping()
+        else {
+            updates.cancelRestart()
+            return .terminateCancel
+        }
+        guard isWorking else { return .terminateNow }
         isStopping = true
         windows.forEach { $0.session.close() }
         // Not `.terminateLater`: its modal loop would block this task.
@@ -72,9 +82,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 try? await Task.sleep(for: .milliseconds(50))
             }
             windows.removeAll()
+            isStopping = false
             sender.terminate(nil)
         }
         return .terminateCancel
+    }
+
+    func applicationWillTerminate(_ notification: Notification) {
+        updates.installOnQuit()
     }
 
     func applicationSupportsSecureRestorableState(_ app: NSApplication) -> Bool { true }
@@ -143,7 +158,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         windows.removeAll { $0 === closed }
         // `applicationShouldTerminateAfterLastWindowClosed` is not called when no
         // window has ever been visible.
-        if windows.isEmpty, NSApp.windows.allSatisfy({ !$0.isVisible }) { NSApp.terminate(nil) }
+        if windows.isEmpty { quitWithoutWindows() }
+    }
+
+    private func quitWithoutWindows() {
+        Task {
+            await updates.settle()
+            if windows.isEmpty, NSApp.windows.allSatisfy({ !$0.isVisible }) { NSApp.terminate(nil) }
+        }
     }
 
     // MARK: Menu actions
@@ -151,6 +173,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     @objc func newWindow() { makeWindow() }
 
     @objc func showSettings() { settings.show() }
+
+    @objc func checkForUpdates() {
+        settings.show()
+        updates.check()
+    }
 
     @objc func openFiles() {
         FilePanels.chooseAnything { [weak self] in self?.open($0) }
