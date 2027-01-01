@@ -1,6 +1,6 @@
 // Shared build settings for every configuration.
 
-MARKETING_VERSION = 0.1.1
+MARKETING_VERSION = 0.1.2
 CURRENT_PROJECT_VERSION = 1
 
 SWIFT_VERSION = 6.0
@@ -15,8 +15,9 @@ LOCALIZATION_PREFERS_STRING_CATALOGS = YES
 SWIFT_EMIT_LOC_STRINGS = YES
 
 // Builds are signed ad hoc ("Sign to Run Locally") so anyone can build
-// without an Apple developer account. To sign with your own team, create
-// Config/Local.xcconfig (ignored by git) containing for example:
+// without an Apple developer account. Releases are signed again by
+// scripts/sign.sh. To sign with your own team, create Config/Local.xcconfig
+// (ignored by git) containing for example:
 //
 //   DEVELOPMENT_TEAM = ABCDE12345
 //   CODE_SIGN_IDENTITY = Apple Development
