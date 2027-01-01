@@ -14,10 +14,10 @@ test: engine ## Run unit and end-to-end tests
 	swift test --package-path Packages/KorobkaKit
 
 lint: ## Check formatting
-	swift format lint --strict --recursive App Packages
+	swift format lint --strict --recursive App Finder Packages
 
 format: ## Fix formatting
-	swift format --in-place --recursive App Packages
+	swift format --in-place --recursive App Finder Packages
 
 clean:
 	rm -rf build Korobka.xcodeproj Packages/KorobkaKit/.build Vendor/7zip/bin

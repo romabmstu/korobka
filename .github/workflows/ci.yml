@@ -17,79 +17,34 @@ jobs:
     name: Test and build
     runs-on: macos-26
     timeout-minutes: 40
-    permissions:
-      contents: write
-    defaults:
-      run:
-        # Explicit bash turns on pipefail, so `cmd | tee log` fails when cmd fails.
-        shell: bash
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Restore 7-Zip
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: Vendor/7zip/bin
           key: engine-${{ hashFiles('scripts/build-engine.sh', 'Vendor/7zip/code-pages.patch') }}
 
       - name: Build 7-Zip
-        run: scripts/build-engine.sh 2>&1 | tee engine.log
-
-      - name: Tests
-        run: swift test --package-path Packages/KorobkaKit 2>&1 | tee test.log
-
+        run: scripts/ci.sh engine
+      - name: Test
+        run: scripts/ci.sh test
       - name: Build app
-        run: |
-          brew install xcodegen
-          xcodegen generate
-          for configuration in Debug Release; do
-            xcodebuild -project Korobka.xcodeproj -scheme Korobka -configuration $configuration \
-              -derivedDataPath build -destination 'generic/platform=macOS' \
-              CURRENT_PROJECT_VERSION="$(git rev-list --count HEAD)" -quiet build 2>&1 | tee -a build.log
-          done
-
-      - name: Verify app bundle
-        run: |
-          app=build/Build/Products/Release/Korobka.app
-          codesign --verify --deep --strict "$app"
-          lipo -archs "$app/Contents/MacOS/Korobka" "$app/Contents/MacOS/7zz"
-          "$app/Contents/MacOS/7zz" i | grep -q Rar5
-
+        run: scripts/ci.sh build
+      - name: Verify app
+        run: scripts/ci.sh verify
       - name: Walk through the app
-        # Real windows, real files: packs, opens and repairs an archive.
-        run: |
-          mkdir -p shots
-          KOROBKA_SNAPSHOTS="$PWD/shots" timeout 180 \
-            build/Build/Products/Debug/Korobka.app/Contents/MacOS/Korobka -AppleLanguages '(ru)' -AppleLocale ru_RU \
-            > launch.log 2>&1 || { cat launch.log shots/log.txt; exit 1; }
-          cat shots/log.txt
-
-      - name: Upload screenshots
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: screenshots
-          path: shots
+        run: scripts/ci.sh walk
 
       - name: Explain failure
-        # Logs need a sign-in; annotations are visible to everyone.
         if: failure()
-        run: |
-          set +eo pipefail
-          text=$(cat engine.log test.log build.log launch.log shots/log.txt 2>/dev/null |
-            grep -aE 'error:|✘|failed|Fatal|recorded an issue' | sed "s#$GITHUB_WORKSPACE/##g" | sort -u | head -60 |
-            sed 's/%/%25/g; s/\r//g' | awk '{printf "%s%%0A", $0}')
-          echo "::error title=What failed::${text:-no recognizable errors, see the log}"
+        run: scripts/ci.sh explain
 
-      - name: Publish report
-        # Temporary, while the first version is being put together.
-        if: always() && github.event_name == 'push'
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          mkdir -p report && cp -R shots engine.log test.log build.log launch.log report/ 2>/dev/null || true
-          cd report && git init -q -b ci-report && git add -A
-          git -c user.name=ci -c user.email=ci@localhost commit -q -m "CI report for $GITHUB_SHA"
-          git push -q -f "https://x-access-token:$GH_TOKEN@github.com/$GITHUB_REPOSITORY" ci-report
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        if: always()
+        with:
+          name: report
+          path: report

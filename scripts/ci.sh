@@ -31,10 +31,10 @@ build() {
 verify() {
   local app="$products/Release/Korobka.app"
   codesign --verify --deep --strict "$app"
+  [[ "$(codesign -d --entitlements - "$app" 2>/dev/null)" != *get-task-allow* ]]
   for binary in Korobka 7zz; do
     lipo "$app/Contents/MacOS/$binary" -verify_arch arm64 x86_64
   done
-  # RAR support is compiled in, and the licenses travel with the app.
   local formats
   formats="$("$app/Contents/MacOS/7zz" i)"
   [[ "$formats" == *Rar5* ]]
@@ -46,16 +46,14 @@ verify() {
   du -sh "$app"
 }
 
-# Real windows and real files: packs, opens and repairs an archive, takes a
-# picture of every screen.
+# The Debug build has already started the app, see scripts/self-check.sh.
 walk() {
-  # The build phase has already done it; what is left is to look at the result.
   cp -R shots/. report/
   cat report/log.txt
   [[ "$(tail -n 1 report/log.txt)" == finished ]]
 }
 
-# Logs need a sign-in; annotations are visible to everyone.
+# Logs are visible only after a sign-in, annotations to everyone.
 explain() {
   local text
   text="$(cat report/*.log report/log.txt 2>/dev/null |
