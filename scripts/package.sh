@@ -15,10 +15,14 @@ extension="$app/Contents/PlugIns/KorobkaFinder.appex"
 for binary in "$app/Contents/MacOS/Korobka" "$app/Contents/MacOS/7zz" "$extension/Contents/MacOS/KorobkaFinder"; do
   lipo "$binary" -verify_arch arm64 x86_64
 done
-# Without a sandbox macOS silently ignores the Finder menu.
-[[ "$(codesign -d --entitlements - "$extension" 2>/dev/null)" == *app-sandbox* ]]
+entitlements() { codesign -d --entitlements - "$1" 2>/dev/null; }
+# macOS ignores an extension without a sandbox.
+[[ "$(entitlements "$extension")" == *app-sandbox* ]]
+# Lets other processes read the memory of the app.
+for bundle in "$app" "$extension"; do
+  [[ "$(entitlements "$bundle")" != *get-task-allow* ]]
+done
 
-# A window with a picture and an arrow. Pinned, with its dependencies.
 designed() {
   python3 -m venv "$work/venv" &&
     "$work/venv/bin/pip" install --quiet dmgbuild==1.6.5 ds-store==1.3.1 mac-alias==2.2.2 &&
@@ -28,7 +32,7 @@ designed() {
       -D background="$work/background.tiff" Korobka "$out/Korobka.dmg"
 }
 
-# The same contents without decorations, should the tool above let us down.
+# Fallback without a background picture.
 plain() {
   mkdir -p "$work/Korobka"
   ditto "$app" "$work/Korobka/Korobka.app"
@@ -41,7 +45,6 @@ plain() {
   return 1
 }
 
-# What a user gets: a validly signed app and a working link.
 sound() {
   local mount="$work/mount" status=0
   mkdir -p "$mount"
