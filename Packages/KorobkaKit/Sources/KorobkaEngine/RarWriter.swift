@@ -1,8 +1,7 @@
 import Foundation
 import KorobkaCore
 
-/// Creates RAR archives without outside help: stored files, optional AES-256
-/// with hidden names, optional volumes.
+/// Writes RAR 5.0 archives: stored files, AES-256 with encrypted headers, volumes.
 struct RarWriter {
     private let folder: String
     private let cipher: RarCipher?
@@ -18,7 +17,7 @@ struct RarWriter {
 
     private static let chunk = 1 << 20
 
-    /// Writes `archive.rar`, or `archive.part1.rar` and so on, into the folder.
+    /// Creates `archive.rar`, or `archive.part1.rar` and so on.
     static func write(
         _ items: [PackingPlan.Item], into folder: String, options: PackingOptions, work: BlockingWork,
         onProgress: @escaping ToolRunner.ProgressHandler
@@ -42,7 +41,7 @@ struct RarWriter {
         }
         total = max(1, items.reduce(0) { $0 + $1.size })
 
-        // Split only when one file cannot hold everything, headers included.
+        // Headers included.
         let expected = items.reduce(total + 256) { $0 + 160 + Int64($1.path.utf8.count) }
         var limit = options.effectiveVolumeSize?.rawValue
         if let size = limit, expected <= size { limit = nil }
@@ -80,7 +79,6 @@ struct RarWriter {
         }
     }
 
-    /// Folders, links and empty files: a header and nothing else.
     private mutating func writeWhole(_ entry: RarFormat.Entry) throws {
         let header = try encoded(RarFormat.fileHeader(entry))
         if !fits(header.count) { try nextVolume() }
@@ -106,7 +104,8 @@ struct RarWriter {
         var buffer = [UInt8](repeating: 0, count: Self.chunk)
 
         while packedLeft > 0 {
-            // The longest header this part can have decides how much data fits.
+            // The size of the header depends on the size of the data, so assume the
+            // longest.
             entry.continuesInNext = true
             entry.packedSize = UInt64(packedLeft)
             let headerSize = try encoded(RarFormat.fileHeader(entry)).count
@@ -118,8 +117,7 @@ struct RarWriter {
             entry.packedSize = UInt64(part)
             entry.continuesInNext = part < packedLeft
 
-            // The checksum is known only after the data has been read, so the
-            // header is written twice: a placeholder now, the real one later.
+            // The checksum comes before the data; write a placeholder and overwrite it.
             let start = volume.size
             try volume.append(try encoded(RarFormat.fileHeader(entry)))
             var partChecksum = CRC32()
@@ -158,11 +156,10 @@ struct RarWriter {
         return volume.size + Int64(count) + endSize <= limit
     }
 
-    /// Bytes of data that still fit after a header of the given size.
     private func room(after header: Int) -> Int64? {
         guard let limit else { return .max }
         let free = limit - volume.size - Int64(header) - endSize
-        // Encrypted parts must end on a block boundary.
+        // In whole AES blocks.
         return free / Int64(RarFormat.blockSize) * Int64(RarFormat.blockSize)
     }
 
@@ -195,7 +192,6 @@ struct RarWriter {
     }
 }
 
-/// The archive file being written.
 private final class Volume {
     private let path: String
     private let descriptor: Int32
@@ -223,7 +219,7 @@ private final class Volume {
         try write(bytes, count: bytes.count, at: offset)
     }
 
-    /// Reports errors the system held back, such as a full network disk.
+    /// `close` may report a delayed write error.
     func close() throws(ArchiveError) {
         isOpen = false
         guard systemClose(descriptor) == 0 else { throw PosixFile.failure(path) }
@@ -242,7 +238,6 @@ private final class Volume {
     }
 }
 
-/// A file being packed.
 private final class SourceFile {
     private let path: String
     private let descriptor: Int32
@@ -255,7 +250,7 @@ private final class SourceFile {
 
     deinit { _ = systemClose(descriptor) }
 
-    /// Reads exactly `count` bytes. Fewer means the file shrank under our hands.
+    /// Throws if the file has become shorter than `count`.
     func read(into buffer: inout [UInt8], count: Int) throws(ArchiveError) {
         var done = 0
         while done < count {
@@ -268,7 +263,7 @@ private final class SourceFile {
     }
 }
 
-// Inside a class with its own `close` and `read` the system calls need another name.
+// `close` and `read` are shadowed by methods in the classes above.
 private func systemClose(_ descriptor: Int32) -> Int32 { close(descriptor) }
 
 private func systemRead(_ descriptor: Int32, _ buffer: UnsafeMutableRawPointer, _ count: Int) -> Int {

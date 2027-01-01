@@ -1,6 +1,5 @@
 import Foundation
 
-/// Encoding of file names in a ZIP archive that does not say which one it used.
 public enum CodePage: Int, Sendable, CaseIterable, Identifiable, Codable {
     case utf8 = 65001
     case dosCyrillic = 866
@@ -16,7 +15,6 @@ public enum CodePage: Int, Sendable, CaseIterable, Identifiable, Codable {
 
     public var id: Int { rawValue }
 
-    /// Upper half of the code page, for the two encodings Russian archives use.
     private var upperHalf: [Character]? {
         switch self {
         case .dosCyrillic: Self.cp866
@@ -35,17 +33,14 @@ public enum CodePage: Int, Sendable, CaseIterable, Identifiable, Codable {
             + "\u{A0}ЎўЈ¤Ґ¦§Ё©Є«¬\u{AD}®Ї°±Ііґµ¶·ё№є»јЅѕї"
             + "АБВГДЕЖЗИЙКЛМНОПРСТУФХЦЧШЩЪЫЬЭЮЯабвгдежзийклмнопрстуфхцчшщъыьэюя")
 
-    /// Decodes with the built-in Cyrillic tables; `nil` for other code pages.
+    /// `nil` for code pages other than the two Cyrillic ones.
     public func decode(_ bytes: some Sequence<UInt8>) -> String? {
         guard let table = upperHalf else { return nil }
         return String(bytes.map { $0 < 0x80 ? Character(Unicode.Scalar($0)) : table[Int($0) - 0x80] })
     }
 
-    /// Picks the most likely encoding for raw names.
-    ///
-    /// Valid UTF-8 wins: text in another encoding almost never passes as
-    /// UTF-8. Otherwise the reading that looks most like Russian words is
-    /// chosen, and `fallback` when neither does.
+    /// Valid UTF-8 wins, since text in other encodings hardly ever passes for it.
+    /// Otherwise the reading that looks most like Russian, or `fallback`.
     public static func detect(_ names: [Data], fallback: CodePage) -> CodePage {
         let foreign = names.filter { $0.contains { $0 >= 0x80 } }
         guard !foreign.isEmpty else { return .utf8 }
@@ -55,13 +50,14 @@ public enum CodePage: Int, Sendable, CaseIterable, Identifiable, Codable {
         let scores = [CodePage.dosCyrillic, .windowsCyrillic].map { page in
             (page: page, score: sample.reduce(0) { $0 + plausibility(of: page.decode($1) ?? "") })
         }
-        // Real words average at least one point per letter; noise does not.
+        // Real words score at least one point per letter.
         let letters = sample.reduce(0) { $0 + $1.count(where: { $0 >= 0x80 }) }
         guard let best = scores.max(by: { $0.score < $1.score }), best.score >= letters else { return fallback }
         return best.page
     }
 
-    /// Rewards lowercase Cyrillic, punishes pseudographics and mid-word capitals.
+    /// Rewards lowercase Cyrillic, penalizes box-drawing characters and capitals
+    /// inside words.
     private static func plausibility(of text: String) -> Int {
         var score = 0
         var previousIsLowercase = false

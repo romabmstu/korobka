@@ -1,19 +1,15 @@
 import Foundation
 
-/// Headers of the RAR 5.0 container, after the description RARLAB publishes:
-/// https://www.rarlab.com/technote.htm
+/// RAR 5.0 headers, after https://www.rarlab.com/technote.htm.
 ///
-/// Files are stored, not compressed. RAR's compression method is proprietary
-/// and is deliberately not implemented here.
+/// Files are stored: the compression method is proprietary.
 public enum RarFormat {
     public static let signature: [UInt8] = [0x52, 0x61, 0x72, 0x21, 0x1A, 0x07, 0x01, 0x00]
 
-    /// AES works in blocks of this size; encrypted data and headers are padded to it.
     public static let blockSize = 16
 
-    /// How encrypted data was encrypted, as the reader needs to know it.
     public struct Encryption: Sendable, Equatable {
-        /// PBKDF2 runs two to this power times. RAR itself uses 15.
+        /// Log2 of the PBKDF2 iterations; the same as in RAR.
         public static let iterationsLog2: UInt8 = 15
 
         public let salt: [UInt8]
@@ -25,20 +21,18 @@ public enum RarFormat {
         }
     }
 
-    /// One file, folder or link, or one part of a file that spans several volumes.
+    /// A file, folder or link, or the part of a file in one volume.
     public struct Entry: Sendable, Equatable {
         public var name: String
         public var isDirectory = false
-        /// Set for symbolic links.
         public var linkTarget: String?
         public var linkLeadsToDirectory = false
         public var unpackedSize: UInt64 = 0
-        /// Size of the data that follows this header in this volume.
+        /// In this volume.
         public var packedSize: UInt64 = 0
-        /// Unix file type and permissions.
         public var mode: UInt32
         public var modified: UInt32
-        /// Of the original file or, while more parts follow, of the packed part.
+        /// Of the whole file in the last part, of the packed data in the others.
         public var checksum: UInt32 = 0
         public var encryption: Encryption?
         public var continuesPrevious = false
@@ -53,14 +47,14 @@ public enum RarFormat {
 
     // MARK: Headers
 
-    /// Comes first when file names are hidden; every later header is encrypted.
+    /// Every header after this one is encrypted.
     public static func encryptionHeader(salt: [UInt8]) -> [UInt8] {
-        // Version 0 is AES-256. No password check data: a wrong password shows
-        // as a checksum error in the first header.
+        // Version 0, no password check: a wrong password shows as a bad header
+        // checksum.
         header(type: 4, fields: vint(0) + vint(0) + [Encryption.iterationsLog2] + salt)
     }
 
-    /// - Parameter volume: zero-based number in a split archive, `nil` for a whole one.
+    /// - Parameter volume: zero-based, or `nil` for an archive in one file.
     public static func mainHeader(volume: Int?) -> [UInt8] {
         switch volume {
         case nil: header(type: 1, fields: vint(0))
@@ -74,8 +68,7 @@ public enum RarFormat {
     }
 
     public static func fileHeader(_ entry: Entry) -> [UInt8] {
-        // The data flag is set even for folders with no data: libarchive, which
-        // Windows uses to open RAR files, refuses headers without it.
+        // Set for folders too: libarchive, which Windows uses, requires it.
         var flags: UInt64 = 0x2
         if entry.continuesPrevious { flags |= 0x8 }
         if entry.continuesInNext { flags |= 0x10 }
@@ -106,7 +99,7 @@ public enum RarFormat {
 
     // MARK: Encoding
 
-    /// Variable-length integer: seven bits per byte, lowest first.
+    /// Seven bits per byte, lowest first.
     public static func vint(_ value: UInt64) -> [UInt8] {
         var rest = value
         var result: [UInt8] = []
@@ -139,7 +132,7 @@ public enum RarFormat {
     }
 }
 
-/// CRC-32 as in ZIP and RAR, eight bytes at a time.
+/// Slicing-by-8 CRC-32.
 public struct CRC32: Sendable {
     private var state: UInt32 = 0xFFFF_FFFF
 
@@ -176,7 +169,6 @@ public struct CRC32: Sendable {
         }
     }
 
-    /// Eight tables of 256 entries, one after another.
     private static let tables: [UInt32] = {
         var tables = [UInt32](repeating: 0, count: 8 * 256)
         for index in 0..<256 {

@@ -1,13 +1,11 @@
 import Foundation
 import KorobkaCore
 
-/// A private folder that disappears together with the operation that needed it,
-/// so cancelled and failed work leaves nothing behind.
+/// Removed with the operation that needed it, so nothing is left after an error.
 struct WorkFolder {
     let path: String
 
-    /// Hidden folder next to the result: moving the result into place is then a
-    /// rename on the same disk, not a second copy.
+    /// On the same volume as the result, which is then renamed rather than copied.
     init(besideResultIn folder: URL) throws(ArchiveError) {
         path = folder.path + "/.korobka-" + Self.token()
         guard mkdir(path, 0o700) == 0 else {
@@ -21,7 +19,21 @@ struct WorkFolder {
     }
 
     func remove() {
-        try? FileManager.default.removeItem(atPath: path)
+        do {
+            try FileManager.default.removeItem(atPath: path)
+        } catch {
+            // An archive may contain read-only folders.
+            Self.open(path)
+            try? FileManager.default.removeItem(atPath: path)
+        }
+    }
+
+    private static func open(_ folder: String) {
+        chmod(folder, 0o700)
+        for name in PosixFile.names(in: folder) ?? [] {
+            let path = folder + "/" + name
+            if PosixFile.info(path, followingLinks: false)?.kind == .directory { open(path) }
+        }
     }
 
     private static func token() -> String {
@@ -41,17 +53,14 @@ enum Placement {
         return candidate
     }
 
-    /// Moves an item into a folder under a free name and returns where it went.
     static func move(_ path: String, into folder: String, as name: String) throws(ArchiveError) -> URL {
         var candidate = name
         var number = 2
-        while PosixFile.exists(folder + "/" + candidate) {
+        while try !PosixFile.move(path, to: folder + "/" + candidate) {
             candidate = WindowsNames.numbered(name, number)
             number += 1
         }
-        let target = folder + "/" + candidate
-        try PosixFile.move(path, to: target)
-        return URL(fileURLWithPath: target)
+        return URL(fileURLWithPath: folder + "/" + candidate)
     }
 }
 

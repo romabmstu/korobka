@@ -2,11 +2,9 @@ import Foundation
 import KorobkaCore
 
 public struct ExtractionResult: Sendable, Equatable {
-    /// What appeared in the destination folder.
     public let items: [URL]
-    /// Files the engine could not restore; everything else is fine.
     public let damaged: [String]
-    /// Links leading outside the archive, removed for safety.
+    /// Links leading outside of what was unpacked.
     public let removedLinks: Int
 }
 
@@ -18,12 +16,10 @@ public struct Extractor: Sendable {
         self.toolbox = toolbox
     }
 
-    /// Unpacks next to other files without ever overwriting them.
+    /// Never replaces existing files. Several top-level items get a folder named
+    /// after the archive.
     ///
-    /// One item inside goes straight to the folder; several get a folder named
-    /// after the archive, so the contents do not spill over the desktop.
-    ///
-    /// - Parameter selection: paths inside the archive; empty means everything.
+    /// - Parameter selection: paths in the archive; empty means everything.
     public func extract(
         _ archive: URL, contents: ArchiveContents, password: String?, selection: [String] = [], into folder: URL,
         progress: @escaping WorkProgress = { _, _ in }
@@ -35,26 +31,36 @@ public struct Extractor: Sendable {
         let outcome = try await unpack(
             archive, contents: contents, password: password, selection: selection, to: work.path, progress: progress)
 
-        var items: [URL] = []
+        var ready: [(path: String, name: String)] = []
         if !selection.isEmpty {
-            for path in selection where PosixFile.exists(work.path + "/" + path) {
-                let name = path.split(separator: "/").last.map(String.init) ?? path
-                items.append(try Placement.move(work.path + "/" + path, into: folder.path, as: name))
+            ready = selection.compactMap(Self.location).map {
+                (work.path + "/" + $0, ($0 as NSString).lastPathComponent)
             }
         } else {
             let names = (PosixFile.names(in: work.path) ?? []).filter { !MacJunk.isJunk(name: $0) }
             if names.count == 1 {
-                items = [try Placement.move(work.path + "/" + names[0], into: folder.path, as: names[0])]
+                ready = [(work.path + "/" + names[0], names[0])]
             } else if names.count > 1 {
-                items = [try Placement.move(work.path, into: folder.path, as: ArchiveNaming.baseName(of: archive))]
-                chmod(items[0].path, 0o755)
+                ready = [(work.path, ArchiveNaming.baseName(of: archive))]
             }
         }
+
+        let quarantine = Quarantine(of: archive)
+        var removedLinks = outcome.ignoredLinks
+        var items: [URL] = []
+        for (path, name) in ready {
+            var tree = UnpackedTree(path, quarantine: quarantine)
+            try tree.secure()
+            removedLinks += tree.removedLinks
+            guard PosixFile.exists(path) else { continue }
+            items.append(try Placement.move(path, into: folder.path, as: name))
+            if path == work.path { chmod(items[0].path, 0o755) }
+        }
         guard !items.isEmpty else { throw outcome.damaged.isEmpty ? ArchiveError.nothingToPack : .damaged }
-        return ExtractionResult(items: items, damaged: outcome.damaged, removedLinks: outcome.removedLinks)
+        return ExtractionResult(items: items, damaged: outcome.damaged, removedLinks: removedLinks)
     }
 
-    /// Unpacks into a temporary folder and packs again for Windows.
+    /// Unpacks to a temporary folder and packs again.
     public func repack(
         _ archive: URL, contents: ArchiveContents, password: String?, name: String, into folder: URL,
         options: PackingOptions,
@@ -65,6 +71,8 @@ public struct Extractor: Sendable {
         let outcome = try await unpack(
             archive, contents: contents, password: password, selection: [], to: work.path, progress: progress)
         guard outcome.damaged.isEmpty else { throw ArchiveError.damaged }
+        var tree = UnpackedTree(work.path, quarantine: nil)
+        try tree.secure()
 
         let sources = (PosixFile.names(in: work.path) ?? []).sorted().map {
             URL(fileURLWithPath: work.path + "/" + $0)
@@ -76,7 +84,7 @@ public struct Extractor: Sendable {
 
     private struct Outcome {
         var damaged: [String] = []
-        var removedLinks = 0
+        var ignoredLinks = 0
     }
 
     private func unpack(
@@ -113,66 +121,40 @@ public struct Extractor: Sendable {
         let result = try await runner.run(stages, password: password) { progress(.unpacking, $0) }
 
         var outcome = Outcome()
+        let ignored = EngineDiagnosis.ignoredLinks(in: result.messages)
+        outcome.ignoredLinks = ignored.count
+        ignored.forEach { Self.removePlaceholder(of: $0, in: folder) }
         if result.status != 0, !EngineDiagnosis.hasOnlyIgnoredLinks(result.messages) {
             let error = EngineDiagnosis.error(status: result.status, output: result.messages)
             outcome.damaged = EngineDiagnosis.skippedFiles(in: result.messages)
-            // With some files broken the rest is still worth having.
             guard error == .damaged, !outcome.damaged.isEmpty, outcome.damaged.count < contents.fileCount else {
                 throw error
             }
         }
-
-        let quarantine = Quarantine(of: archive)
-        if quarantine != nil || contents.entries.contains(where: \.isLink) {
-            outcome.removedLinks = Self.tidy(folder, root: folder, quarantine: quarantine)
-        }
         return outcome
     }
 
-    /// Passes the "downloaded from the Internet" mark on to the files and makes
-    /// sure no link leads out of the folder.
-    private static func tidy(_ folder: String, root: String, quarantine: Quarantine?) -> Int {
-        var removed = 0
-        for name in PosixFile.names(in: folder) ?? [] {
-            let path = folder + "/" + name
-            guard let info = PosixFile.info(path, followingLinks: false) else { continue }
-            quarantine?.apply(to: path)
-            switch info.kind {
-            case .directory: removed += tidy(path, root: root, quarantine: quarantine)
-            case .link: if !secureLink(path, in: folder, root: root) { removed += 1 }
-            default: break
-            }
-        }
-        return removed
-    }
-
-    private static func secureLink(_ path: String, in folder: String, root: String) -> Bool {
-        guard let target = PosixFile.linkTarget(path) else { return true }
-        let absolute = normalized(target.hasPrefix("/") ? target : folder + "/" + target)
-        guard absolute == root || absolute.hasPrefix(root + "/") else {
+    /// The engine leaves an empty file in place of a link it has refused. Its
+    /// message is `path : target`, and both may contain the separator.
+    private static func removePlaceholder(of message: String, in folder: String) {
+        var end = message.startIndex
+        while let separator = message.range(of: " : ", range: end..<message.endIndex) {
+            end = separator.upperBound
+            guard let path = location(of: String(message[..<separator.lowerBound])).map({ folder + "/" + $0 }),
+                let info = PosixFile.info(path, followingLinks: false), info.kind == .file, info.size == 0
+            else { continue }
             unlink(path)
-            return false
+            return
         }
-        // The folder is about to move; absolute links would break.
-        if target.hasPrefix("/") {
-            let up = folder.dropFirst(root.count).split(separator: "/").map { _ in ".." }
-            let down = absolute.dropFirst(root.count).split(separator: "/").map(String.init)
-            unlink(path)
-            try? PosixFile.makeLink(at: path, to: (up + down).joined(separator: "/"))
-        }
-        return true
     }
 
-    /// Resolves `.` and `..` by text alone, without touching the disk.
-    private static func normalized(_ path: String) -> String {
-        var parts: [Substring] = []
-        for part in path.split(separator: "/") where part != "." {
-            if part == ".." { _ = parts.popLast() } else { parts.append(part) }
-        }
-        return "/" + parts.joined(separator: "/")
+    /// The engine drops `..` from paths. Taken literally, such a path would point at
+    /// the user's own files.
+    static func location(of path: String) -> String? {
+        let parts = path.split(separator: "/").filter { $0 != "." && $0 != ".." }
+        return parts.isEmpty ? nil : parts.joined(separator: "/")
     }
 
-    /// Drops files already covered by a selected folder.
     static func withoutNested(_ paths: [String]) -> [String] {
         let chosen = Set(paths)
         return paths.filter { path in

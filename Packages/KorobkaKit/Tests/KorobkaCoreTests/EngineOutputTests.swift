@@ -176,3 +176,45 @@ import Testing
         #expect(RarFormat.endHeader(moreVolumesFollow: false) == [0x19, 0xB2, 0x3A, 0x35, 0x03, 0x05, 0x00, 0x00])
     }
 }
+
+@Suite struct IgnoredLinksTests {
+    private static let output = """
+        ERROR: Dangerous link path was ignored : bin/a : b : ../../../etc
+        ERROR: Dangerous link path was ignored : up : ..
+
+        Sub items Errors: 2
+        """
+
+    @Test func areListed() {
+        #expect(EngineDiagnosis.ignoredLinks(in: Self.output) == ["bin/a : b : ../../../etc", "up : .."])
+        #expect(EngineDiagnosis.hasOnlyIgnoredLinks(Self.output))
+    }
+
+    /// The phrase may also come from a file name.
+    @Test func damagedFileIsNotMistakenForThem() {
+        let output = Self.output + "\nERROR: CRC Failed : Dangerous link path was ignored : x"
+        #expect(!EngineDiagnosis.hasOnlyIgnoredLinks(output))
+        #expect(EngineDiagnosis.ignoredLinks(in: output).count == 2)
+    }
+}
+
+@Suite struct QuarantineMarkTests {
+    @Test(arguments: [
+        ("0083;65f0;Safari;ID", "0083;65f0;Safari;ID"),
+        ("00c3;65f0;Safari;ID", "0083;65f0;Safari;ID"),
+        ("0041;65f0;;", "0001;65f0;;"),
+        ("junk", "junk"),
+        ("", ""),
+    ])
+    func contentsAreNeverApproved(_ archive: String, _ contents: String) {
+        let mark = QuarantineMark.forContents(of: Array(archive.utf8))
+        #expect(String(decoding: mark, as: UTF8.self) == contents)
+    }
+}
+
+@Suite struct PasswordFormTests {
+    @Test func decomposedLettersMakeTheSamePassword() throws {
+        let options = PackingOptions(format: .sevenZip, password: "и\u{306}")
+        #expect(Array(try #require(options.effectivePassword).utf8) == Array("\u{439}".utf8))
+    }
+}

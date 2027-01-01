@@ -1,36 +1,34 @@
 import Foundation
 import KorobkaCore
 
-/// Walks the chosen files and decides what goes into the archive.
 public struct PackingPlanner {
     private let audience: Audience
-    /// Paths on disk the user took out of the archive.
     private let excluded: Set<String>
     private var plan: PackingPlan
-    /// Folders already taken, so links cannot send the walk in circles or pull
-    /// the same folder in again and again.
+    /// Breaks cycles of links and keeps a folder from being packed twice.
     private var visitedFolders: Set<PosixFile.Identity> = []
+    private let roots: [String]
 
-    private init(audience: Audience, excluded: Set<String>) {
+    private init(_ sources: [URL], audience: Audience, excluded: Set<String>) {
         self.audience = audience
         self.excluded = excluded
+        roots = sources.compactMap { PosixFile.resolved($0.path) }
         plan = PackingPlan(audience: audience)
     }
 
-    /// Chooses the audience by what is inside: Mac applications break without
-    /// their links, everything else has to survive the trip to Windows.
+    /// Mac apps break without their links; everything else is prepared for Windows.
     public static func plan(for sources: [URL], excluding excluded: Set<String> = []) throws -> PackingPlan {
         let plan = try plan(for: sources, audience: .everyone, excluding: excluded)
         return plan.isMacSoftware ? try Self.plan(for: sources, audience: .macOnly, excluding: excluded) : plan
     }
 
-    /// Reads the disk; call it off the main actor.
+    /// Blocks while it reads the disk.
     ///
     /// - Parameter excluded: paths on disk to leave out.
     public static func plan(
         for sources: [URL], audience: Audience, excluding excluded: Set<String> = []
     ) throws -> PackingPlan {
-        var planner = PackingPlanner(audience: audience, excluded: excluded)
+        var planner = PackingPlanner(sources, audience: audience, excluded: excluded)
         var taken: Set<String> = []
         for source in sources {
             try planner.add(source.path.trimmingSuffix("/"), name: source.lastPathComponent, under: "", taken: &taken)
@@ -55,18 +53,18 @@ public struct PackingPlanner {
 
         var info = own
         if own.kind == .link, audience == .everyone {
-            // Windows has no use for these links: take what they point to.
+            // Links are replaced with their targets, unless these are outside the chosen
+            // folder: a link in someone else's folder may point at private files.
             guard let target = PosixFile.info(path, followingLinks: true),
-                target.kind != .directory || !visitedFolders.contains(target.identity)
+                target.kind != .directory || !visitedFolders.contains(target.identity),
+                parent.isEmpty || staysInside(path)
             else {
                 plan.skippedLinks.append(path)
                 return
             }
-            plan.followedLinks += 1
             info = target
         }
         if info.kind == .other { return }  // sockets, pipes, devices
-        // One locked file must not spoil the whole archive.
         if info.kind == .file, !PosixFile.isReadable(path) {
             plan.unreadable.append(path)
             return
@@ -98,6 +96,11 @@ public struct PackingPlanner {
         }
     }
 
+    private func staysInside(_ link: String) -> Bool {
+        guard let real = PosixFile.resolved(link) else { return false }
+        return roots.contains { real == $0 || real.hasPrefix($0 == "/" ? $0 : $0 + "/") }
+    }
+
     private func isJunk(_ path: String, name: String, kind: PosixFile.Kind) -> Bool {
         if MacJunk.isJunk(name: name) { return true }
         return kind == .file && MacJunk.looksLikeAppleDouble(name: name)
@@ -125,9 +128,8 @@ public struct PackingPlanner {
     }
 }
 
-/// A look-alike of the packed files made of folders and links under their
-/// Windows-friendly names. The engine follows the links and reads the
-/// originals, so nothing is copied or renamed on the user's disk.
+/// A copy of the tree made of folders and links, under Windows-friendly names.
+/// The engine follows the links, so nothing is copied or renamed.
 struct Stage {
     let folder: WorkFolder
 
@@ -143,7 +145,7 @@ struct Stage {
                     try PosixFile.makeLink(at: path, to: item.source)
                 }
             }
-            // Backwards: filling a folder changes its date.
+            // In reverse: adding a child changes the date of its parent.
             for item in plan.items.reversed() where item.isDirectory {
                 guard let modified = item.modified else { continue }
                 try? FileManager.default.setAttributes(

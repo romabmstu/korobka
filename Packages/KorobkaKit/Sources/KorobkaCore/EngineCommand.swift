@@ -1,26 +1,22 @@
 import Foundation
 
-/// Command lines for the bundled `7zz` and, when installed, RARLAB's `rar`.
+/// Command lines for `7zz` and `rar`.
 ///
-/// A password never appears among the arguments, where `ps` would show it to
-/// every process on the Mac. An empty `-p` makes the tools read it from
-/// standard input instead.
+/// An empty `-p` makes them read the password from standard input. Arguments are
+/// visible to every process.
 public enum EngineCommand {
-    /// Always answer yes, UTF-8 output, percentages on the given stream.
     private static func common(progressOn stream: Int) -> [String] {
         ["-y", "-sccUTF-8", "-scsUTF-8", "-bsp\(stream)", "-bb0"]
     }
 
-    /// Packs the current folder (`.`) or the given absolute paths.
-    ///
-    /// - Parameter excluded: a file listing paths inside the archive to leave out.
+    /// - Parameter excluded: a file with paths in the archive to leave out.
     public static func pack(
         to output: String, inputs: [String], options: PackingOptions, excluded: String? = nil
     ) -> [String] {
         var arguments = ["a", options.format == .zip ? "-tzip" : "-t7z"] + common(progressOn: 1)
         arguments.append(level(options.level))
         if options.format == .zip {
-            // Marks every non-ASCII name as UTF-8.
+            // Sets the UTF-8 flag.
             arguments.append("-mcu=on")
         }
         if options.effectivePassword != nil {
@@ -33,18 +29,18 @@ public enum EngineCommand {
         }
         if let volume = options.effectiveVolumeSize { arguments.append("-v\(volume.rawValue)b") }
         if options.audience == .macOnly { arguments += ["-snl"] + junkFilters }
-        // Names are taken literally: "*" and "?" in them are not patterns.
+        // `-spd`: no wildcards in names.
         return arguments + ["-spd"] + exclusion(excluded) + ["--", output] + inputs
     }
 
-    /// First half of a `.tar.gz`: a tar stream on standard output.
+    /// Writes to standard output.
     public static func tarStream(inputs: [String], options: PackingOptions, excluded: String? = nil) -> [String] {
         var arguments = ["a", "-ttar", "-so"] + common(progressOn: 2)
         if options.audience == .macOnly { arguments += ["-snl"] + junkFilters }
         return arguments + ["-spd"] + exclusion(excluded) + ["--", "archive.tar"] + inputs
     }
 
-    /// Second half of a `.tar.gz`.
+    /// Reads from standard input.
     public static func gzip(to output: String, level compression: CompressionLevel) -> [String] {
         ["a", "-tgzip", "-si", "-bsp0", "-y", level(compression), "--", output]
     }
@@ -72,11 +68,11 @@ public enum EngineCommand {
 
     public static func extract(_ archive: String, to folder: String, codePage: CodePage?, listFile: String?) -> [String]
     {
-        ["x"] + common(progressOn: 1) + encoding(codePage) + ["-spod", "-o" + folder]
+        ["x"] + common(progressOn: 1) + encoding(codePage) + [links, "-spod", "-o" + folder]
             + selection(listFile) + ["--", archive]
     }
 
-    /// Unpacks the outer layer of `.tar.gz` and friends to standard output.
+    /// Writes to standard output.
     public static func decompressStream(_ archive: String) -> [String] {
         ["x", "-so"] + common(progressOn: 2) + ["--", archive]
     }
@@ -86,8 +82,13 @@ public enum EngineCommand {
     }
 
     public static func extractTarStream(to folder: String, listFile: String?) -> [String] {
-        ["x", "-y", "-sccUTF-8", "-scsUTF-8", "-bsp0", "-si", "-ttar", "-spod", "-o" + folder] + selection(listFile)
+        ["x", "-y", "-sccUTF-8", "-scsUTF-8", "-bsp0", "-si", "-ttar", links, "-spod", "-o" + folder]
+            + selection(listFile)
     }
+
+    /// The default level refuses every link with `..`, even
+    /// `bin/tool -> ../lib/tool.js`. This one refuses links out of the folder.
+    private static let links = "-snld10"
 
     private static func exclusion(_ listFile: String?) -> [String] {
         listFile.map { ["-x@" + $0] } ?? []
@@ -107,7 +108,6 @@ public enum EngineCommand {
         codePage.map { ["-mcp=\($0.rawValue)"] } ?? []
     }
 
-    /// Resource forks from Mac archives are skipped unless files are chosen by hand.
     private static func selection(_ listFile: String?) -> [String] {
         listFile.map { ["-spd", "-i@" + $0] } ?? ["-xr!__MACOSX"]
     }

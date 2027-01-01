@@ -1,20 +1,15 @@
 import Foundation
 
-/// A command chosen in the Finder's context menu.
+/// Passed from the Finder extension to the app.
 ///
-/// The menu lives in an extension, a separate sandboxed process that can
-/// neither pack files nor call the app directly. It leaves the command in a
-/// private folder and opens a link with nothing but a random number. A web page
-/// can open such a link too, but it cannot leave a command, so nothing happens.
+/// The extension is sandboxed, so it saves the command to a private folder and
+/// opens a `korobka:` link with its random ID. A web page can open such a link as
+/// well, but there will be no command behind it.
 public struct FinderRequest: Codable, Sendable, Equatable {
     public enum Command: String, Codable, Sendable, CaseIterable {
-        /// Show the files in a window and ask how to pack them.
         case newArchive
-        /// Pack them into a ZIP right away.
         case zip
-        /// Show what is inside the archives.
         case open
-        /// Unpack them right away.
         case unpack
     }
 
@@ -26,26 +21,23 @@ public struct FinderRequest: Codable, Sendable, Equatable {
         self.paths = paths
     }
 
-    /// What makes sense for the selected files. The first is the most likely.
+    /// In the order of the menu.
     public static func commands(for names: [String]) -> [Command] {
         guard !names.isEmpty else { return [] }
         return names.allSatisfy(ArchiveFileName.isArchive) ? [.unpack, .open] : [.zip, .newArchive]
     }
 
-    // MARK: Passing it on
-
     public static let scheme = "korobka"
     private static let host = "finder"
 
-    /// The same folder for the app and for the extension, whose own home folder
-    /// is inside its sandbox.
+    /// `NSHomeDirectory()` in the extension is its sandbox container.
     public static var sharedFolder: URL {
         let home = getpwuid(getuid()).map { String(cString: $0.pointee.pw_dir) } ?? NSHomeDirectory()
         return URL(fileURLWithPath: home).appendingPathComponent(
             "Library/Application Support/io.github.romabmstu.Korobka/Finder", isDirectory: true)
     }
 
-    /// Leaves the command in `folder` and returns the link that points to it.
+    /// Returns the link to open.
     public func save(in folder: URL = sharedFolder) throws -> URL {
         try FileManager.default.createDirectory(
             at: folder, withIntermediateDirectories: true, attributes: [.posixPermissions: 0o700])
@@ -55,7 +47,8 @@ public struct FinderRequest: Codable, Sendable, Equatable {
         return link
     }
 
-    /// Reads the command behind a link and removes it, so that it works once.
+    /// A link works once.
+    @discardableResult
     public static func take(_ link: URL, from folder: URL = sharedFolder) -> FinderRequest? {
         guard link.scheme == scheme, link.host == host, link.pathComponents.count == 2,
             let id = UUID(uuidString: link.lastPathComponent)

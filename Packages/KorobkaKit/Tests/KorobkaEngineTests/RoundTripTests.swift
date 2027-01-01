@@ -153,7 +153,6 @@ final class Scratch {
 
         let source = scratch.url.appendingPathComponent("Папка")
         let plan = try PackingPlanner.plan(for: [source], audience: .everyone)
-        #expect(plan.followedLinks == 1)
         #expect(plan.skippedLinks.count == 2)
 
         let archive = try await pack([source])
@@ -515,16 +514,134 @@ final class Scratch {
         #expect(scratch.names() == ["evil.zip", "out"])
     }
 
-    @Test func linksOutsideAreRemoved() async throws {
-        let folder = try scratch.folder("Links")
+    @Test func selectingHostilePathTouchesNothingElse() async throws {
+        try scratch.write("mine.txt", "моё")
+        var zip = ZipFixture()
+        zip.add("../../mine.txt", content: "чужое")
+        zip.add("ok.txt")
+        let archive = scratch.url.appendingPathComponent("evil.zip")
+        try zip.data.write(to: archive)
+        let result = try await unpack(archive, selection: ["../../mine.txt"], into: try scratch.folder("out"))
+        #expect(scratch.read("mine.txt") == "моё")
+        #expect(result.items.map(\.lastPathComponent) == ["mine.txt"])
+        #expect(scratch.read("out/mine.txt") == "чужое")
+    }
+
+    /// `node_modules/.bin` and frameworks inside apps are full of such links.
+    @Test func ordinaryLinksSurvive() async throws {
+        try scratch.write("App/lib/tool.js")
+        try scratch.write("App/Versions/A/Resources/icon.txt")
+        _ = try scratch.folder("App/bin")
+        let links = [
+            "bin/tool": "../lib/tool.js", "Versions/Current": "A", "Resources": "Versions/Current/Resources",
+            "Versions/Z": "Current/Resources",
+        ]
+        for (path, target) in links { try PosixFile.makeLink(at: scratch.url.path + "/App/" + path, to: target) }
+        for format in [ArchiveFormat.zip, .sevenZip, .tarGzip, .rar] {
+            let archive = try await pack(
+                [scratch.url.appendingPathComponent("App")], name: "links",
+                options: .init(format: format, audience: .macOnly))
+            let result = try await unpack(archive.files[0], into: try scratch.folder("out-\(format)"))
+            #expect(result.removedLinks == 0)
+            for (path, target) in links {
+                #expect(PosixFile.linkTarget(scratch.url.path + "/out-\(format)/App/" + path) == target, "\(format)")
+            }
+        }
+    }
+
+    @Test(arguments: [
+        ("наружу", "../../../../etc"), ("рядом с архивом", "../soseda.txt"), ("абсолютная", "/etc/hosts"),
+        ("через папку", "папка/../../out"),
+    ])
+    func linksLeadingOutsideAreRemoved(_ name: String, _ target: String) async throws {
         try scratch.write("Links/ok.txt")
-        try PosixFile.makeLink(at: folder.path + "/наружу", to: "../../../../etc")
-        try PosixFile.makeLink(at: folder.path + "/рядом", to: "ok.txt")
-        let archive = try await pack([folder], options: .init(format: .sevenZip, audience: .macOnly))
-        _ = try await unpack(archive.files[0], into: try scratch.folder("out"))
-        #expect(PosixFile.linkTarget(scratch.url.path + "/out/Links/рядом") == "ok.txt")
-        let outside = PosixFile.info(scratch.url.path + "/out/Links/наружу", followingLinks: false)
-        #expect(outside?.kind != .link)
+        _ = try scratch.folder("Links/папка")
+        try PosixFile.makeLink(at: scratch.url.path + "/Links/" + name, to: target)
+        let archive = try await pack(
+            [scratch.url.appendingPathComponent("Links")], options: .init(format: .sevenZip, audience: .macOnly))
+        let result = try await unpack(archive.files[0], into: try scratch.folder("out"))
+        #expect(result.removedLinks == 1)
+        #expect(scratch.names("out/Links") == ["ok.txt", "папка"])
+    }
+
+    @Test func linkUnpackedAloneIsRemoved() async throws {
+        try scratch.write("Links/a/ok.txt")
+        try PosixFile.makeLink(at: scratch.url.path + "/Links/link", to: "a/ok.txt")
+        let archive = try await pack(
+            [scratch.url.appendingPathComponent("Links")], options: .init(format: .zip, audience: .macOnly))
+        await #expect(throws: ArchiveError.nothingToPack) {
+            try await unpack(archive.files[0], selection: ["Links/link"], into: try scratch.folder("out"))
+        }
+        #expect(scratch.names("out").isEmpty)
+    }
+
+    /// Links that are harmless by their text but climb out through each other.
+    @Test func chainOfLinksCannotClimbOut() throws {
+        let root = try scratch.folder("root").path
+        try scratch.write("root/t/ok.txt")
+        try scratch.write("root/a/b/c/ok.txt")
+        try PosixFile.makeLink(at: root + "/a/b/c/up", to: "../../../t")
+        try PosixFile.makeLink(at: root + "/out", to: "a/b/c/up/../../../../etc")
+        try PosixFile.makeLink(at: root + "/loop", to: "loop")
+        var tree = UnpackedTree(root, quarantine: nil)
+        try tree.secure()
+        #expect(tree.removedLinks == 2)
+        #expect(PosixFile.linkTarget(root + "/a/b/c/up") == "../../../t")
+        #expect(scratch.names("root") == ["a", "t"])
+    }
+
+    @Test func permissionsAreMadeSafe() throws {
+        let file = try scratch.write("root/closed/run.sh")
+        chmod(file.path, 0o4755)
+        chmod(scratch.url.path + "/root/closed", 0o111)
+        var tree = UnpackedTree(scratch.url.path + "/root", quarantine: nil)
+        try tree.secure()
+        #expect(try #require(PosixFile.info(file.path, followingLinks: false)).mode & 0o7777 == 0o755)
+        let folder = try #require(PosixFile.info(scratch.url.path + "/root/closed", followingLinks: false))
+        #expect(folder.mode & 0o7777 == 0o711)
+    }
+
+    #if canImport(Darwin)
+        /// A script nobody may write to refuses new attributes. Unmarked, it
+        /// would run without a question from Gatekeeper.
+        @Test func readOnlyFilesKeepTheDownloadMark() async throws {
+            let script = try scratch.write("Files/run.command", "#!/bin/sh")
+            try scratch.write("Files/note.txt")
+            chmod(script.path, 0o555)
+            let archive = try await pack(
+                [scratch.url.appendingPathComponent("Files")], options: .init(format: .tarGzip, audience: .macOnly))
+            let mark = Array("0083;00000000;Safari;".utf8)
+            #expect(setxattr(archive.files[0].path, "com.apple.quarantine", mark, mark.count, 0, 0) == 0)
+            _ = try await unpack(archive.files[0], into: try scratch.folder("out"))
+            for name in ["", "/run.command", "/note.txt"] {
+                let path = scratch.url.path + "/out/Files" + name
+                #expect(getxattr(path, "com.apple.quarantine", nil, 0, 0, 0) > 0, "\(name)")
+            }
+            let mode = try #require(PosixFile.info(scratch.url.path + "/out/Files/run.command", followingLinks: false))
+            #expect(mode.mode & 0o777 == 0o555)
+        }
+    #endif
+
+    @Test func movingNeverReplaces() throws {
+        let first = try scratch.write("first.txt", "новый")
+        try scratch.write("second.txt", "старый")
+        #expect(try !PosixFile.move(first.path, to: scratch.url.path + "/second.txt"))
+        #expect(scratch.read("second.txt") == "старый")
+    }
+
+    @Test func linksOutOfTheFolderAreNotFollowed() throws {
+        let secret = try scratch.write("secret.txt", "ключ")
+        try scratch.write("Project/ok.txt")
+        try PosixFile.makeLink(at: scratch.url.path + "/Project/note.txt", to: "../secret.txt")
+        try PosixFile.makeLink(at: scratch.url.path + "/Project/copy.txt", to: "ok.txt")
+        try PosixFile.makeLink(at: scratch.url.path + "/shortcut.txt", to: secret.path)
+        let project = scratch.url.appendingPathComponent("Project")
+        let plan = try PackingPlanner.plan(for: [project], audience: .everyone)
+        #expect(plan.items.map(\.path) == ["Project", "Project/copy.txt", "Project/ok.txt"])
+        #expect(plan.skippedLinks == [project.path + "/note.txt"])
+        // Chosen by hand, a link means the file behind it.
+        let chosen = try PackingPlanner.plan(for: [scratch.url.appendingPathComponent("shortcut.txt")])
+        #expect(chosen.fileCount == 1)
     }
 
     @Test func reportsNotAnArchive() async throws {

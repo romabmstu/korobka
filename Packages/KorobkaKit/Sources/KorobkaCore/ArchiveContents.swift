@@ -21,15 +21,13 @@ public struct ArchiveEntry: Sendable, Hashable {
     }
 }
 
-/// One row of the archive's file tree.
 public struct ArchiveNode: Sendable, Identifiable, Hashable {
-    /// Full path inside the archive.
     public let id: String
     public let name: String
     public let isDirectory: Bool
     public let size: Int64
     public let modified: Date?
-    /// `nil` for files, so outline views show no disclosure arrow.
+    /// `nil` for files.
     public let children: [ArchiveNode]?
 
     init(id: String, name: String, isDirectory: Bool, size: Int64, modified: Date?, children: [ArchiveNode]?) {
@@ -41,19 +39,16 @@ public struct ArchiveNode: Sendable, Identifiable, Hashable {
         self.children = children
     }
 
-    /// The same row without its contents, for flat lists of search results.
     public init(leafOf node: ArchiveNode) {
         self.init(
             id: node.id, name: node.name, isDirectory: node.isDirectory, size: node.size, modified: node.modified,
             children: nil)
     }
 
-    /// A hostile archive can nest folders tens of thousands deep; past this
-    /// level the rest of the path stays in one row.
+    /// Bounds the recursion; the rest of a deeper path stays in one node.
     private static let maximumDepth = 100
 
-    /// Builds a tree from a flat list. Archives often omit folder entries, so
-    /// missing parents are created.
+    /// Archives often omit folder entries, so missing parents are created.
     public static func tree(from entries: [ArchiveEntry]) -> [ArchiveNode] {
         final class Builder {
             var entry: ArchiveEntry?
@@ -100,14 +95,14 @@ public struct ArchiveNode: Sendable, Identifiable, Hashable {
 }
 
 public struct ArchiveContents: Sendable {
-    /// Engine's name of the format: "zip", "Rar5", "7z", "tar".
+    /// As reported by the engine: "zip", "Rar5", "7z", "tar".
     public var type: String
     public var method: String
     public var entries: [ArchiveEntry]
-    /// Set for ZIP archives whose names carry no encoding mark.
+    /// Set if a ZIP archive has names without an encoding flag.
     public var codePage: CodePage?
     public var windowsReport: ZipReport?
-    /// A tar archive inside gzip, xz, bzip2 or zstd.
+    /// tar inside gzip, xz, bzip2 or zstd.
     public var isCompressedTar: Bool
     public var comment: String?
 

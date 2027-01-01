@@ -2,19 +2,18 @@ import Foundation
 import KorobkaCore
 
 struct ToolResult: Sendable {
-    /// Exit status of the last stage, or of the first stage that failed.
     let status: Int32
     let output: String
     let errorOutput: String
 
-    /// Messages of both streams, one per line. The progress line is redrawn
-    /// with backspaces; those become line breaks.
+    /// Both streams, with the backspaces that redraw the progress line turned into
+    /// line breaks.
     var messages: String {
         String((output + "\n" + errorOutput).map { $0 == "\u{8}" || $0 == "\r" ? "\n" : $0 })
     }
 }
 
-/// Runs command-line tools without a shell, optionally piping one into the next.
+/// Runs one tool or a pipeline of several, without a shell.
 struct ToolRunner: Sendable {
     struct Stage: Sendable {
         let executable: URL
@@ -34,7 +33,7 @@ struct ToolRunner: Sendable {
         let job = Job(stages: stages, folder: folder, password: password, onProgress: onProgress)
         return try await withTaskCancellationHandler {
             try await withCheckedThrowingContinuation { continuation in
-                // The job blocks on pipes, so it must stay off the cooperative pool.
+                // Blocks on pipes, so it stays off the cooperative pool.
                 DispatchQueue.global(qos: .userInitiated).async {
                     continuation.resume(with: Result { try job.execute() })
                 }
@@ -45,7 +44,6 @@ struct ToolRunner: Sendable {
     }
 }
 
-/// One run of one or more processes. Everything mutable is behind the lock.
 private final class Job: @unchecked Sendable {
     private let stages: [ToolRunner.Stage]
     private let folder: String?
@@ -56,7 +54,7 @@ private final class Job: @unchecked Sendable {
     private var processes: [Process] = []
     private var isCancelled = false
 
-    /// A listing of a million files fits; anything larger is not a listing.
+    /// Enough to list a million files.
     private static let maximumOutput = 512 * 1024 * 1024
 
     init(stages: [ToolRunner.Stage], folder: String?, password: String?, onProgress: ToolRunner.ProgressHandler?) {
@@ -125,7 +123,6 @@ private final class Job: @unchecked Sendable {
             return processes.filter(\.isRunning)
         }
         running.forEach { $0.terminate() }
-        // The engine finishes its current block first; do not wait forever.
         DispatchQueue.global().asyncAfter(deadline: .now() + 3) {
             for process in running where process.isRunning { kill(process.processIdentifier, SIGKILL) }
         }
@@ -149,8 +146,7 @@ private final class Job: @unchecked Sendable {
     private static func send(_ text: String, to handle: FileHandle) {
         let descriptor = handle.fileDescriptor
         #if canImport(Darwin)
-            // The tool may exit without asking for a password; writing to the
-            // closed pipe must not kill Korobka with SIGPIPE.
+            // Writing to a tool that has already exited must not raise SIGPIPE.
             _ = fcntl(descriptor, F_SETNOSIGPIPE, 1)
         #else
             signal(SIGPIPE, SIG_IGN)
@@ -172,7 +168,6 @@ private final class Job: @unchecked Sendable {
     #endif
 }
 
-/// Reads one stream to its end on a background thread.
 private final class Collector: @unchecked Sendable {
     private let onProgress: ToolRunner.ProgressHandler?
     private let lock = NSLock()

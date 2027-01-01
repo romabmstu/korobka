@@ -1,10 +1,8 @@
 import Foundation
 
-/// The command-line tools Korobka drives.
 public struct Toolbox: Sendable {
-    /// 7-Zip, bundled with the app.
     public let engine: URL
-    /// RARLAB's tool. Only it may create RAR archives; used when installed.
+    /// RARLAB's `rar`, if installed. Without it RAR archives are not compressed.
     public let rar: URL?
 
     public init(engine: URL, rar: URL? = nil) {

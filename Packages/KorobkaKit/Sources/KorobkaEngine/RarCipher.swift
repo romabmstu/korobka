@@ -1,8 +1,7 @@
 import CommonCrypto
 import KorobkaCore
 
-/// AES-256 the way RAR 5.0 uses it: CBC, with a key made from the password by
-/// PBKDF2 with HMAC-SHA256.
+/// AES-256-CBC with a PBKDF2-HMAC-SHA256 key, as in RAR 5.0.
 struct RarCipher {
     let salt: [UInt8]
     private let key: [UInt8]
@@ -22,7 +21,7 @@ struct RarCipher {
         self.key = key
     }
 
-    /// A header on its own: a fresh initialization vector, then the padded ciphertext.
+    /// Initialization vector, then the padded ciphertext.
     func seal(_ header: [UInt8]) throws(ArchiveError) -> [UInt8] {
         let vector = Self.random(RarFormat.blockSize)
         let stream = try Stream(key: key, vector: vector)
@@ -44,7 +43,6 @@ struct RarCipher {
         return (0..<count).map { _ in UInt8.random(in: .min ... .max, using: &generator) }
     }
 
-    /// Encrypts one file from start to end, block after block.
     final class Stream {
         private var cryptor: CCCryptorRef?
 
@@ -56,7 +54,7 @@ struct RarCipher {
 
         deinit { CCCryptorRelease(cryptor) }
 
-        /// In place. `count` must be a multiple of the block size.
+        /// `count` must be a multiple of the block size.
         func encrypt(_ buffer: inout [UInt8], count: Int) throws(ArchiveError) {
             var moved = 0
             let status = buffer.withUnsafeMutableBytes { bytes in

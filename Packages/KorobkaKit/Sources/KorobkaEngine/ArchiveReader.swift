@@ -1,7 +1,6 @@
 import Foundation
 import KorobkaCore
 
-/// Lists what is inside an archive.
 public struct ArchiveReader: Sendable {
     private let toolbox: Toolbox
     private let runner = ToolRunner()
@@ -11,8 +10,8 @@ public struct ArchiveReader: Sendable {
     }
 
     /// - Parameters:
-    ///   - codePage: encoding of unmarked ZIP names; detected when `nil`.
-    ///   - fallback: used when detection has nothing to go on.
+    ///   - codePage: for names without an encoding flag; detected if `nil`.
+    ///   - fallback: used if detection fails.
     public func read(
         _ archive: URL, password: String? = nil, codePage: CodePage? = nil, fallback: CodePage = .dosCyrillic
     ) async throws -> ArchiveContents {
@@ -40,7 +39,7 @@ public struct ArchiveReader: Sendable {
             [.init(executable: toolbox.engine, arguments: EngineCommand.list(archive.path, codePage: codePage))],
             password: password)
         let listing = ListingParser.parse(result.output)
-        // A damaged archive may still list most of its files.
+        // A damaged archive may still be listed in part.
         guard result.status == 0 || !listing.entries.isEmpty else {
             throw EngineDiagnosis.error(status: result.status, output: result.messages)
         }
@@ -68,7 +67,7 @@ public enum ArchiveNaming {
         ArchiveFileName.isArchive(url.lastPathComponent)
     }
 
-    /// `Report.tar.gz` and `Report.part1.rar` are both "Report".
+    /// "Report" for `Report.tar.gz` and `Report.part1.rar`.
     public static func baseName(of url: URL) -> String {
         var name = url.lastPathComponent
         if name.range(of: #"\.\d{3}$"#, options: .regularExpression) != nil { name.removeLast(4) }
@@ -83,7 +82,7 @@ public enum ArchiveNaming {
         return name.isEmpty ? url.lastPathComponent : name
     }
 
-    /// People open whichever part they click first; the engine needs number one.
+    /// The engine opens a split archive only by its first part.
     public static func firstVolume(of url: URL) -> URL {
         let name = url.lastPathComponent
         let folder = url.deletingLastPathComponent()
@@ -97,7 +96,7 @@ public enum ArchiveNaming {
         } else if let part = name.range(of: #"(?<=\.)[rz]\d{2}$"#, options: [.regularExpression, .caseInsensitive]) {
             candidate = name.replacingCharacters(in: part, with: name[part].lowercased().hasPrefix("r") ? "rar" : "zip")
         }
-        // "part10" may belong to "part01" or to "part1".
+        // The first part may be `part01` or `part1`.
         let unpadded = name.replacingOccurrences(
             of: #"\.part\d+\.rar$"#, with: ".part1.rar", options: [.regularExpression, .caseInsensitive])
         return [candidate, unpadded].compactMap { $0 }

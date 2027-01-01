@@ -1,7 +1,6 @@
 import Foundation
 
-/// Long file work that blocks its thread. Runs off the cooperative pool and
-/// stops at the next checkpoint when the task is cancelled.
+/// Runs blocking code off the cooperative pool, with cancellation.
 final class BlockingWork: @unchecked Sendable {
     private let lock = NSLock()
     private var isCancelled = false

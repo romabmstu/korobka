@@ -11,7 +11,7 @@ public struct EngineProgress: Sendable, Equatable {
     }
 }
 
-/// Reads the engine's progress line, which it redraws with backspaces:
+/// Parses the progress line, which is redrawn with backspaces:
 /// ` 47% 12 + Reports/2026.docx`.
 public struct ProgressParser: Sendable {
     private var pending: [UInt8] = []
@@ -19,11 +19,9 @@ public struct ProgressParser: Sendable {
 
     public init() {}
 
-    /// Returns the newest state found in the chunk, if any.
     public mutating func consume(_ chunk: Data) -> EngineProgress? {
         var latest: EngineProgress?
         for byte in chunk {
-            // Backspace, tab, line feed and carriage return all end a token.
             if byte == 0x08 || byte == 0x09 || byte == 0x0A || byte == 0x0D {
                 if let progress = Self.parse(pending) { latest = progress }
                 pending.removeAll(keepingCapacity: true)
@@ -31,7 +29,7 @@ public struct ProgressParser: Sendable {
                 pending.append(byte)
             }
         }
-        // The line is redrawn without a terminator, so look at the tail too.
+        // The last redraw has no terminator.
         if let progress = Self.parse(pending) { latest = progress }
         return latest
     }
@@ -55,8 +53,7 @@ public struct ProgressParser: Sendable {
     }
 }
 
-/// Parses `7zz l -slt`: a header of `Key = Value` lines, a dashed line, then
-/// one block per file separated by blank lines.
+/// Parses the output of `7zz l -slt`.
 public enum ListingParser {
     public struct Listing: Sendable {
         public var type = ""
@@ -88,7 +85,7 @@ public enum ListingParser {
                     fields[key] = value
                 } else {
                     switch key {
-                    // A split archive reports "Split" first and the real type after it.
+                    // "Split" comes first in a split archive, then the real type.
                     case "Type": listing.type = String(value)
                     case "Method": listing.method = String(value)
                     case "Comment" where !value.isEmpty: listing.comment = String(value)
@@ -116,8 +113,8 @@ public enum ListingParser {
         )
     }
 
-    /// `2026-12-30 13:12:52.2666033`, local time. Parsed by hand: a formatter
-    /// per file is noticeably slow on large archives.
+    /// `2026-12-30 13:12:52.2666033`, local time. A `DateFormatter` is too slow for
+    /// large archives.
     private static func date(_ text: Substring) -> Date? {
         let parts = text.prefix(19).split { "- :".contains($0) }.compactMap { Int($0) }
         guard parts.count == 6 else { return nil }
@@ -139,10 +136,9 @@ public enum ArchiveError: Error, Sendable, Equatable {
     case unsupportedMethod
     case cannotWrite(String)
     case cannotRead(String)
-    /// The file was edited or removed while it was being packed.
     case fileChanged(String)
     case nothingToPack
-    /// A password was set, but there is not a single file to encrypt.
+    /// A password without a single file to encrypt.
     case nothingToProtect
     /// The finished archive opened without its password.
     case notProtected
@@ -151,7 +147,6 @@ public enum ArchiveError: Error, Sendable, Equatable {
 }
 
 public enum EngineDiagnosis {
-    /// Turns the engine's messages into something an interface can explain.
     public static func error(status: Int32, output: String) -> ArchiveError {
         let checks: [(needle: String, error: ArchiveError)] = [
             ("Wrong password", .wrongPassword),
@@ -169,12 +164,11 @@ public enum EngineDiagnosis {
         ]
         if let volume = value(after: "Missing volume : ", in: output) { return .missingVolume(volume) }
         for check in checks where output.contains(check.needle) { return check.error }
-        // Closed input at the password prompt: nobody had a password to give.
+        // The prompt was not answered.
         if output.contains("Enter password") { return .passwordRequired }
         return .failed(summary(of: output, status: status))
     }
 
-    /// Files the engine refused to restore although the rest came out fine.
     public static func skippedFiles(in output: String) -> [String] {
         output.split(separator: "\n").compactMap { line in
             for mark in ["CRC Failed : ", "Data Error : ", "Unsupported Method : "] {
@@ -184,9 +178,17 @@ public enum EngineDiagnosis {
         }
     }
 
+    private static let ignoredLink = "ERROR: Dangerous link path was ignored : "
+
+    /// `path : target`, one per refused link.
+    public static func ignoredLinks(in output: String) -> [String] {
+        output.split(separator: "\n").filter { $0.hasPrefix(ignoredLink) }
+            .map { String($0.dropFirst(ignoredLink.count)) }
+    }
+
     public static func hasOnlyIgnoredLinks(_ output: String) -> Bool {
         let errors = output.split(separator: "\n").filter { $0.hasPrefix("ERROR:") }
-        return !errors.isEmpty && errors.allSatisfy { $0.contains("Dangerous link path was ignored") }
+        return !errors.isEmpty && errors.allSatisfy { $0.hasPrefix(ignoredLink) }
     }
 
     private static func value(after mark: String, in output: String) -> String? {

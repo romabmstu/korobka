@@ -8,14 +8,12 @@ public enum WorkPhase: Sendable, Equatable {
 public typealias WorkProgress = @Sendable (WorkPhase, EngineProgress) -> Void
 
 public struct PackedArchive: Sendable, Equatable {
-    /// More than one when the archive is split into parts.
     public let files: [URL]
     public let size: Int64
     public let originalSize: Int64
     public let fileCount: Int
-    /// An attempt to open the archive without its password has failed.
     public let isProtected: Bool
-    /// For ZIP: what a Windows user could still trip over. Empty is good.
+    /// ZIP only.
     public let remainingProblems: Set<ZipReport.Problem>
 }
 
@@ -27,18 +25,18 @@ public struct Packer: Sendable {
         self.toolbox = toolbox
     }
 
-    /// - Parameters:
-    ///   - sources: the files the plan was made from.
-    ///   - name: archive name without an extension.
+    /// The archive is tested in full before it appears under its name. With a
+    /// password, it must also fail to open without one.
     ///
-    /// The archive is read back in full before it gets its name. If it has a
-    /// password, it is also opened without one, and that has to fail.
+    /// - Parameters:
+    ///   - sources: the files `plan` was made from.
+    ///   - name: without an extension.
     public func pack(
         _ plan: PackingPlan, sources: [URL], name: String, into folder: URL,
         options: PackingOptions, progress: @escaping WorkProgress = { _, _ in }
     ) async throws -> PackedArchive {
         guard !plan.items.isEmpty else { throw ArchiveError.nothingToPack }
-        // Formats encrypt the contents of files, and a folder has none.
+        // Encryption covers the contents of files; folders have none.
         if options.effectivePassword != nil, plan.fileCount == 0 { throw ArchiveError.nothingToProtect }
         progress(.preparing, EngineProgress())
 
@@ -46,7 +44,7 @@ public struct Packer: Sendable {
         defer { output.remove() }
 
         if options.audience == .macOnly { try rejectDuplicates(sources) }
-        // Only the built-in writer goes by the plan; RARLAB's tool reads whole folders.
+        // `rar` reads whole folders and cannot leave out single files.
         let isPartial = options.audience == .macOnly && !plan.excluded.isEmpty
         if options.format == .rar, toolbox.rar == nil || isPartial {
             try await BlockingWork.run { work in
@@ -55,7 +53,6 @@ public struct Packer: Sendable {
                 }
             }
         } else {
-            // For Windows the engine sees a staged tree; for Mac, the files themselves.
             let stage = options.audience == .everyone ? try Stage(plan) : nil
             defer { stage?.folder.remove() }
             let inputs = stage == nil ? sources.map { $0.path.trimmingSuffix("/") } : ["."]
@@ -91,8 +88,6 @@ public struct Packer: Sendable {
         )
     }
 
-    /// The name an archive will get in this folder, where the wanted one may
-    /// already be taken.
     public static func freeName(for name: String, format: ArchiveFormat, in folder: URL) -> String {
         Placement.freeName(WindowsNames.fixed(name), suffixes: ["." + format.fileExtension], in: folder.path)
     }
@@ -108,7 +103,6 @@ public struct Packer: Sendable {
         }
     }
 
-    /// Does what a stranger would do: opens the archive without a password.
     func confirmProtection(of archive: String) async throws {
         let contents: ArchiveContents
         do {
@@ -160,7 +154,6 @@ public struct Packer: Sendable {
         }
     }
 
-    /// The engine refuses two inputs with one name; say so before starting.
     private func rejectDuplicates(_ sources: [URL]) throws(ArchiveError) {
         var names: Set<String> = []
         for source in sources where !names.insert(source.lastPathComponent).inserted {
@@ -172,20 +165,26 @@ public struct Packer: Sendable {
         (PosixFile.names(in: folder) ?? []).sorted { $0.localizedStandardCompare($1) == .orderedAscending }
     }
 
-    /// Renames `archive.zip`, `archive.zip.001`… to the chosen name.
     private func place(_ parts: [String], from work: String, named name: String, into folder: String) throws -> [URL] {
         var suffixes = parts.map { String($0.dropFirst("archive".count)) }
-        // Asked to split, but everything fit into one part.
+        // A split archive with a single part.
         if suffixes.count == 1 {
             suffixes[0] = suffixes[0].replacingOccurrences(
                 of: #"\.part\d+(?=\.rar$)|\.001$"#, with: "", options: .regularExpression)
         }
 
         let base = Placement.freeName(WindowsNames.fixed(name), suffixes: suffixes, in: folder)
-        return try zip(parts, suffixes).map { part, suffix in
-            let target = folder + "/" + base + suffix
-            try PosixFile.move(work + "/" + part, to: target)
-            return URL(fileURLWithPath: target)
+        var placed: [URL] = []
+        do {
+            for (part, suffix) in zip(parts, suffixes) {
+                let target = folder + "/" + base + suffix
+                guard try PosixFile.move(work + "/" + part, to: target) else { throw ArchiveError.cannotWrite(target) }
+                placed.append(URL(fileURLWithPath: target))
+            }
+        } catch {
+            placed.forEach { unlink($0.path) }
+            throw error
         }
+        return placed
     }
 }

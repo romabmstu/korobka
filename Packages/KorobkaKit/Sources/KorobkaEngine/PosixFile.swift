@@ -1,12 +1,8 @@
 import Foundation
 import KorobkaCore
 
-/// Thin wrappers over POSIX calls.
-///
-/// Foundation turns paths into "file system representation", which on macOS
-/// decomposes "й" into two characters. That is exactly the damage Korobka
-/// exists to prevent, so names that end up in an archive or in the name of the
-/// archive itself go to the kernel byte for byte.
+/// Foundation decomposes file names ("й" becomes two characters) on their way to
+/// the kernel. These calls pass them byte for byte.
 enum PosixFile {
     enum Kind { case file, directory, link, other }
 
@@ -14,7 +10,6 @@ enum PosixFile {
         let kind: Kind
         let size: Int64
         let modified: Date
-        /// File type and permissions, as in `st_mode`.
         let mode: UInt32
         let identity: Identity
     }
@@ -48,7 +43,6 @@ enum PosixFile {
         )
     }
 
-    /// Names in a folder exactly as stored, without `.` and `..`.
     static func names(in folder: String) -> [String]? {
         guard let stream = opendir(folder) else { return nil }
         defer { closedir(stream) }
@@ -89,8 +83,24 @@ enum PosixFile {
         return String(decoding: buffer[..<length], as: UTF8.self)
     }
 
-    static func move(_ source: String, to target: String) throws(ArchiveError) {
+    /// Never replaces a file. Returns `false` if the name is taken.
+    static func move(_ source: String, to target: String) throws(ArchiveError) -> Bool {
+        #if canImport(Darwin)
+            if renamex_np(source, target, UInt32(RENAME_EXCL)) == 0 { return true }
+            if errno == EEXIST { return false }
+            // Not supported on FAT and some network volumes.
+            guard errno == ENOTSUP || errno == EINVAL else { throw failure(target) }
+        #endif
+        guard !exists(target) else { return false }
         guard rename(source, target) == 0 else { throw failure(target) }
+        return true
+    }
+
+    /// `nil` if there is nothing at the path.
+    static func resolved(_ path: String) -> String? {
+        guard let real = realpath(path, nil) else { return nil }
+        defer { free(real) }
+        return String(cString: real)
     }
 
     static func startsWith(_ signature: [UInt8], _ path: String) -> Bool {

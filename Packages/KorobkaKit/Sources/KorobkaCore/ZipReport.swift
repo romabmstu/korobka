@@ -1,18 +1,14 @@
 import Foundation
 
-/// What the table of contents of a ZIP file says about names and encryption.
-///
-/// The engine lists files well but hides the details that decide whether an
-/// archive survives the trip to Windows, so the table is read here directly.
-/// Input is untrusted: every offset is checked before use.
+/// Reads the central directory of a ZIP file for what the engine does not report:
+/// name flags and the kind of encryption. The input is untrusted.
 public struct ZipReport: Sendable, Equatable {
     public enum Encryption: Sendable, Equatable {
         case none, zipCrypto, aes
     }
 
     public enum Problem: Sendable, Hashable, CaseIterable {
-        /// UTF-8 names without the UTF-8 mark: Explorer shows garbage. This is
-        /// what "Compress" in Finder produces.
+        /// UTF-8 without the UTF-8 flag. Explorer shows garbage; Finder writes such files.
         case unmarkedNames
         case decomposedNames
         case macJunk
@@ -21,13 +17,13 @@ public struct ZipReport: Sendable, Equatable {
 
     public private(set) var entryCount = 0
     public private(set) var encryption = Encryption.none
-    /// Raw names that are not ASCII and carry no encoding mark.
+    /// Non-ASCII names without an encoding flag.
     public private(set) var unmarkedNames: [Data] = []
     public private(set) var decomposedCount = 0
     public private(set) var junkCount = 0
     public private(set) var forbiddenCount = 0
 
-    /// `true` when unmarked names are valid UTF-8, as macOS and Linux write them.
+    /// As written by macOS and Linux.
     public private(set) var unmarkedNamesAreUTF8 = false
 
     public var problems: Set<Problem> {
@@ -39,7 +35,6 @@ public struct ZipReport: Sendable, Equatable {
         return problems
     }
 
-    /// `nil` when the file is not a readable ZIP archive.
     public static func read(_ url: URL) -> ZipReport? {
         guard let data = try? Data(contentsOf: url, options: .alwaysMapped) else { return nil }
         return ZipReport(data)
@@ -84,13 +79,13 @@ public struct ZipReport: Sendable, Equatable {
         var issues: Set<NameIssue> = []
         for part in path.split(separator: "/") { issues.formUnion(WindowsNames.issues(in: String(part))) }
         if issues.contains(.decomposed) { decomposedCount += 1 }
-        // Old Windows tools write backslashes as separators; that is not a Mac problem.
+        // Old Windows tools use backslashes as separators.
         if !issues.isDisjoint(with: [.forbiddenCharacter, .reservedName, .trailingDotOrSpace]), !path.contains("\\") {
             forbiddenCount += 1
         }
     }
 
-    /// Info-ZIP "Unicode Path" extra field.
+    /// Info-ZIP Unicode Path extra field.
     private static func hasUnicodeName(_ extra: Data) -> Bool {
         let bytes = LittleEndianReader(extra)
         var offset = 0
@@ -102,7 +97,7 @@ public struct ZipReport: Sendable, Equatable {
     }
 
     private static func locateDirectory(in bytes: LittleEndianReader) -> (offset: Int, count: Int)? {
-        // The end record is 22 bytes plus a comment of up to 65535 bytes.
+        // 22 bytes plus a comment of up to 65,535.
         var end = bytes.count - 22
         let lowest = max(0, bytes.count - 22 - 65_535)
         while end >= lowest {
@@ -132,7 +127,7 @@ public struct ZipReport: Sendable, Equatable {
     }
 }
 
-/// Bounds-checked little-endian access; every read past the end is `nil`.
+/// Returns `nil` for any read past the end.
 struct LittleEndianReader {
     private let data: Data
     var count: Int { data.count }

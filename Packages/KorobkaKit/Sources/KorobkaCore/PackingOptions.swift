@@ -26,30 +26,28 @@ public enum CompressionLevel: String, Sendable, CaseIterable, Codable, Identifia
 }
 
 public enum ZipProtection: String, Sendable, CaseIterable, Codable, Identifiable {
-    /// WinZip AES. Opens in 7-Zip, WinRAR and Keka, not in Windows Explorer.
+    /// WinZip AES. Not supported by Windows Explorer.
     case aes256
-    /// The original PKZIP cipher. Explorer opens it, but it is easy to break.
+    /// PKZIP encryption. Supported by Explorer, but weak.
     case zipCrypto
 
     public var id: String { rawValue }
 }
 
 public enum VolumeSize: Int64, Sendable, CaseIterable, Codable, Identifiable {
-    /// Attachments grow by a third in transit, so this fits a 25–30 MB limit.
+    /// Base64 adds a third, so this fits a 25 MB limit.
     case mail = 18_000_000
     case hundredMegabytes = 100_000_000
-    /// Telegram allows files up to 2 GB.
     case messenger = 1_900_000_000
-    /// FAT32 drives cannot hold a file of 4 GiB.
     case fat32 = 4_000_000_000
 
     public var id: Int64 { rawValue }
 }
 
 public enum Audience: String, Sendable, CaseIterable, Codable, Identifiable {
-    /// Names are adjusted for Windows, links are replaced with the files they point to.
+    /// Names adjusted for Windows, links replaced with files.
     case everyone
-    /// Names and symbolic links stay exactly as they are; right for `.app` bundles.
+    /// Names and links as they are.
     case macOnly
 
     public var id: String { rawValue }
@@ -82,10 +80,10 @@ public struct PackingOptions: Sendable, Equatable {
         self.audience = audience
     }
 
-    /// The password, unless it is empty or the format has no encryption.
+    /// Composed (NFC), as typed on a keyboard; pasted text may be decomposed.
     public var effectivePassword: String? {
         guard format.supportsPassword, let password, !password.isEmpty else { return nil }
-        return password
+        return password.precomposedStringWithCanonicalMapping
     }
 
     public var effectiveVolumeSize: VolumeSize? {
