@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.1.2] - 2027-01-01
+
+- Korobka updates itself. It downloads a new version in the background and installs it when you quit, or at once if you click Restart Now. Can be turned off in Settings.
+- Releases are signed with the same certificate, so macOS no longer asks for access to folders after every update. It asks one last time after this one.
+- Quitting while an archive was being made left the app running without windows.
+
+Versions 0.1.1 and older cannot update themselves: download this one and replace the old copy.
+
 ## [0.1.1] - 2026-12-31
 
 The first stable version.

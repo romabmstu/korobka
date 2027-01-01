@@ -55,13 +55,19 @@ Or download [Korobka.dmg](https://github.com/romabmstu/korobka/releases/latest/d
 xattr -dr com.apple.quarantine /Applications/Korobka.app
 ```
 
-The right-click menu has to be switched on once: the link is at the bottom of the empty window. After an update, open Korobka once to get the menu back.
+The right-click menu has to be switched on once: the link is at the bottom of the empty window.
 
 macOS 14 or later, Apple silicon and Intel. To check that a download comes from this repository, run `gh attestation verify Korobka.dmg -R romabmstu/korobka`.
 
+## Updates
+
+Korobka updates itself. While it is open, it checks for a new version once an hour, downloads it and installs it when you quit. To get it at once, click Restart Now at the bottom of the window. You can check by hand in the Korobka menu and turn updates off in Settings.
+
+Only versions signed with the keys of the project are installed. Versions 0.1.1 and older cannot update and have to be replaced by hand once.
+
 ## Security
 
-Archives are parsed by 7-Zip in a separate process and unpacked to a private folder. Before the files reach you, Korobka removes links that lead outside, clears unsafe permissions and passes on the quarantine mark. Passwords go through standard input. The app makes no network requests. The details and known limitations are in [SECURITY.md](SECURITY.md).
+Archives are parsed by 7-Zip in a separate process and unpacked to a private folder. Before the files reach you, Korobka removes links that lead outside, clears unsafe permissions and passes on the quarantine mark. Passwords go through standard input. The app uses the network only for updates. The details and known limitations are in [SECURITY.md](SECURITY.md).
 
 ## Building
 

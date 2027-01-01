@@ -138,10 +138,11 @@
     <section class="wrap" id="security">
       <h2>How it treats your files and passwords</h2>
       <dl class="facts">
-        <div><dt>Network</dt><dd>Korobka makes no network requests. There is no account, no analytics and no telemetry.</dd></div>
+        <div><dt>Network</dt><dd>Korobka contacts only GitHub, to look for new versions, and you can turn that off. There is no account, no analytics and no telemetry.</dd></div>
         <div><dt>Untrusted archives</dt><dd>Contents go to a separate private folder first. Paths and links that lead out of it are removed.</dd></div>
         <div><dt>Downloaded files</dt><dd>The download mark passes from the archive to everything in it, so macOS checks apps and scripts before they run.</dd></div>
         <div><dt>Passwords</dt><dd>Never saved to disk, and never in the list of processes, where other programs could see them.</dd></div>
+        <div><dt>Updates</dt><dd>A new version is downloaded by itself and installed when you quit. Korobka accepts it only if it is signed with the keys of the project.</dd></div>
         <div><dt>Builds</dt><dd>Releases are built by GitHub from this very code. One command verifies where a file came from.</dd></div>
       </dl>
     </section>

@@ -40,13 +40,24 @@ ZipCrypto is broken: with a known file inside, the contents can be recovered wit
 
 It is sandboxed and can write only to `~/Library/Application Support/io.github.romabmstu.Korobka`. It saves the chosen command there and opens a `korobka:` link with a random ID. A link without a saved command does nothing, so a web page cannot use the scheme.
 
+## Updates
+
+Once an hour while it is open, Korobka requests `update.json` from the latest release on GitHub, without cookies or identifiers. This can be turned off in Settings.
+
+`update.json` holds the version, build number, size and SHA-256 of `Korobka.zip` and an Ed25519 signature over those exact bytes. The public key is in `App/Info.plist`. Before anything is replaced:
+
+- the signature must be valid and the build number greater than the current one, so an old release cannot be passed off as new;
+- the archive must have the signed size and hash;
+- the unpacked app must have a valid code signature with the same bundle identifier and the same certificate as the running one.
+
+The app is swapped in one step when it quits. If that fails, the old version stays.
+
 ## Builds
 
-Releases are built by GitHub Actions with the Hardened Runtime and without `get-task-allow`. Actions are pinned to commits, 7-Zip to a commit of its official repository plus one [patch](Vendor/7zip). There are no package dependencies. Every release has a SHA-256 checksum and a build provenance attestation.
+Releases are built by GitHub Actions with the Hardened Runtime and without `get-task-allow`. Actions are pinned to commits, 7-Zip to a commit of its official repository plus one [patch](Vendor/7zip). There are no package dependencies. Every release has a SHA-256 checksum and a build provenance attestation. The signing keys are in the secrets of the repository and are available only to the release workflow.
 
 ## Known limitations
 
-- Releases are signed ad hoc and not notarized.
+- Releases are signed with a self-signed certificate and not notarized.
 - The app itself is not sandboxed, because it saves results next to the originals.
 - The size of unpacked data is not limited. An archive bomb fills the disk until unpacking fails, and the partial result is then deleted.
-- Korobka makes no network requests and therefore does not check for updates.
