@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Korobka: архиватор для Mac, после которого имена файлов читаются на Windows</title>
+  <meta name="description" content="ZIP, 7Z и RAR для macOS. Русские имена открываются на Windows без кракозябр, пароль проверяется после создания. Бесплатно, с открытым кодом.">
+  <meta property="og:title" content="Korobka: архиватор для Mac, после которого имена файлов читаются на Windows">
+  <meta property="og:description" content="ZIP, 7Z и RAR для macOS. Русские имена открываются на Windows без кракозябр, пароль проверяется после создания. Бесплатно, с открытым кодом.">
+  <meta property="og:image" content="https://romabmstu.github.io/korobka/assets/og-ru.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://romabmstu.github.io/korobka/ru/">
+  <link rel="alternate" hreflang="en" href="https://romabmstu.github.io/korobka/">
+  <link rel="alternate" hreflang="ru" href="https://romabmstu.github.io/korobka/ru/">
+  <link rel="icon" href="../assets/icon.png">
+  <link rel="preload" href="../assets/fonts/golos-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="../assets/site.css">
+  <script src="../assets/site.js" defer></script>
+</head>
+<body>
+  <div class="hero">
+    <header class="wrap top">
+      <a class="brand" href="./">Korobka</a>
+      <nav aria-label="Разделы">
+        <a href="#security">Безопасность</a>
+        <a href="#install">Установка</a>
+        <a href="#support">Поддержать</a>
+        <a href="https://github.com/romabmstu/korobka">GitHub</a>
+      </nav>
+      <a class="language" href="../" lang="en" hreflang="en">English</a>
+    </header>
+
+    <div class="wrap">
+      <h1 aria-label="Архив с Mac откроется на Windows"><span aria-hidden="true" data-name>Архив с Mac</span><span aria-hidden="true" data-name>откроется</span><span aria-hidden="true" data-name>на Windows</span></h1>
+      <p class="lead">Korobka собирает ZIP, 7Z и RAR, в которых получатель видит имена файлов, а не набор символов. Бесплатно, с открытым кодом.</p>
+      <p class="actions">
+        <a class="download" href="https://github.com/romabmstu/korobka/releases/latest/download/Korobka.dmg">Скачать для macOS</a>
+        <a href="https://github.com/romabmstu/korobka">Код на GitHub</a>
+        <span class="about">macOS 14 и новее, Apple silicon и Intel. <span data-version></span></span>
+      </p>
+
+      <section class="trip" aria-label="Один архив на двух компьютерах">
+        <div class="choice" role="group" aria-labelledby="tool">
+          <span id="tool">Чем сжали папку</span>
+          <span class="switch">
+            <button type="button" data-tool="finder" aria-pressed="false">Finder</button>
+            <button type="button" data-tool="korobka" aria-pressed="true">Korobka</button>
+          </span>
+        </div>
+        <div class="computers">
+          <div>
+            <h2>У вас на Mac</h2>
+            <div class="finder">
+              <header><i></i><i></i><i></i>Отчёт за июль</header>
+              <div class="rows">
+            <div class="row"><i data-icon="file"></i><b>Отчёт за июль.docx</b></div>
+            <div class="row"><i data-icon="file"></i><b>Договор №5.pdf</b></div>
+            <div class="row"><i data-icon="file"></i><b>Йошкар-Ола, объект.jpg</b></div>
+            <div class="row"><i data-icon="file"></i><b>Счёт.xlsx</b></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h2>У получателя на Windows</h2>
+            <div class="explorer">
+              <header>Отчёт за июль.zip<svg viewBox="0 0 132 40" aria-hidden="true"><path d="M17 20h10M61 15h10v10H61zM105 15l10 10M115 15l-10 10"/></svg></header>
+              <div class="rows">
+            <div class="row"><i data-icon="file"></i><b data-name>Отчёт за июль.docx</b></div>
+            <div class="row"><i data-icon="file"></i><b data-name>Договор №5.pdf</b></div>
+            <div class="row"><i data-icon="file"></i><b data-name>Йошкар-Ола, объект.jpg</b></div>
+            <div class="row"><i data-icon="file"></i><b data-name>Счёт.xlsx</b></div>
+            <div class="row is-junk" data-junk hidden><i data-icon="folder"></i><b>__MACOSX</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="explain">
+          <p data-about="finder" hidden>Finder пишет имена в Юникоде, но не ставит об этом отметку. Проводник читает их в старой кодировке CP866 и показывает то, что получилось. Имена выше испорчены прямо в вашем браузере тем же способом.</p>
+          <p data-about="korobka">Korobka ставит отметку о Юникоде, хранит «й» и «ё» одним символом, а не двумя, и не берёт служебную папку __MACOSX. Ваши файлы при этом не меняются.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <main>
+    <section class="wrap" id="window">
+      <h2>Одно окно от файлов до готового архива</h2>
+      <p class="text">Слева то, что войдёт в архив, лишнее можно убрать. Справа имя, формат, пароль и папка. Макет ниже работает: включите пароль и соберите архив.</p>
+      <div class="stage">
+        <div class="app" id="app">
+          <img src="../assets/window-ru.png" width="840" height="580" alt="Окно Korobka: список файлов и настройки нового архива">
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap beside">
+      <div>
+        <h2>Из меню правой кнопки в Finder</h2>
+        <p class="text">Нажмите на папку. Сжатие и распаковка идут без окна, результат появляется рядом.</p>
+        <p class="text">Если имя занято, рядом будет «Отчёт за июль (2)». Готовые файлы Korobka не заменяет никогда.</p>
+      </div>
+      <div class="desk" id="desk">
+        <div class="finder">
+          <header><i></i><i></i><i></i>Документы</header>
+          <div class="icons"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap beside">
+      <div>
+        <h2>Пароль проверяется на готовом архиве</h2>
+        <p class="text">После создания Korobka пробует открыть архив без пароля. Если он открылся, архив удаляется, а вы видите ошибку.</p>
+        <p class="text">У пустой папки шифровать нечего. Об этом программа скажет до того, как вы отправите архив.</p>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Формат</th><th>Чем открыть</th><th>Имена без пароля</th></tr>
+        </thead>
+        <tbody>
+            <tr><th>ZIP, надёжное шифрование</th><td><span class="whole">7-Zip</span>, WinRAR</td><td>видны</td></tr>
+            <tr><th>ZIP, простое шифрование</th><td>Проводник, <span class="whole">7-Zip</span>, WinRAR</td><td>видны, пароль можно взломать</td></tr>
+            <tr><th>7Z</th><td><span class="whole">7-Zip</span>, WinRAR</td><td>скрыты</td></tr>
+            <tr><th>RAR</th><td>WinRAR, <span class="whole">7-Zip</span></td><td>скрыты</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="wrap beside">
+      <h2>RAR без установленного WinRAR</h2>
+      <div>
+        <p class="text">Korobka создаёт RAR 5 сама: с паролем, скрытыми именами и делением на части. Файлы в нём лежат без сжатия, потому что метод сжатия RAR закрыт. Фото, видео и документы Office уже сжаты внутри и почти ничего не теряют.</p>
+        <p class="text">Если на Mac есть утилита <a href="https://www.rarlab.com/download.htm">rar</a> от авторов формата, Korobka найдёт её и будет сжимать с её помощью.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="security">
+      <h2>Как программа обращается с файлами и паролями</h2>
+      <dl class="facts">
+        <div><dt>Сеть</dt><dd>Korobka не обращается к интернету. В ней нет аккаунта, аналитики и телеметрии.</dd></div>
+        <div><dt>Чужие архивы</dt><dd>Содержимое сначала попадает в отдельную закрытую папку. Пути и ссылки, которые ведут за её пределы, удаляются.</dd></div>
+        <div><dt>Файлы из интернета</dt><dd>Отметка о загрузке переходит с архива на всё, что в нём лежало, поэтому macOS проверит программы и скрипты перед запуском.</dd></div>
+        <div><dt>Пароли</dt><dd>Не сохраняются на диск и не попадают в список процессов, где их увидели бы другие программы.</dd></div>
+        <div><dt>Сборка</dt><dd>Релизы собирает GitHub из этого же кода. Происхождение файла можно проверить одной командой.</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap beside" id="install">
+      <h2>Установка</h2>
+      <div>
+        <h3>Через Homebrew</h3>
+        <div class="command"><code>brew tap romabmstu/korobka https://github.com/romabmstu/korobka && brew install --cask romabmstu/korobka/korobka</code><button class="copy" type="button" data-copy="brew tap romabmstu/korobka https://github.com/romabmstu/korobka && brew install --cask romabmstu/korobka/korobka">Скопировать</button></div>
+        <h3>Или вручную</h3>
+        <ol class="steps">
+            <li>Скачайте <a href="https://github.com/romabmstu/korobka/releases/latest/download/Korobka.dmg">Korobka.dmg</a>, откройте его и перетащите Korobka в «Программы».</li>
+            <li>Запустите программу. macOS её заблокирует: это ожидаемо.</li>
+            <li>Откройте Системные настройки, раздел «Конфиденциальность и безопасность», и нажмите «Все равно открыть».</li>
+            <li>Чтобы появилось меню правой кнопки, нажмите ссылку внизу пустого окна и включите Korobka.</li>
+        </ol>
+        <p>Второй и третий шаг заменяет одна команда в Терминале:</p>
+        <div class="command"><code>xattr -dr com.apple.quarantine /Applications/Korobka.app</code><button class="copy" type="button" data-copy="xattr -dr com.apple.quarantine /Applications/Korobka.app">Скопировать</button></div>
+        <p class="text">Подтверждение нужно один раз. Заверение программ в Apple платное, у бесплатного проекта его нет.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="support">
+      <h2>Поддержать Korobka</h2>
+      <p class="text">Программа бесплатная и останется такой, без рекламы и платных версий. Если она вам пригодилась, можно отправить любую сумму.</p>
+      <table class="wallets">
+        <thead>
+          <tr><th>Валюта</th><th>Сеть</th><th>Адрес</th><th><span class="visually-hidden">Скопировать</span></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>USDT</th>
+            <td>Tron (TRC-20)</td>
+            <td><code>TNxyTAuSRBcLpCbfTURjDiJHdhFjQHwBnd</code></td>
+            <td><button class="copy" type="button" data-copy="TNxyTAuSRBcLpCbfTURjDiJHdhFjQHwBnd">Скопировать</button></td>
+          </tr>
+          <tr>
+            <th>USDT</th>
+            <td>Ethereum (ERC-20)</td>
+            <td><code>0xf080C9113c0D2Ba28b1cF23adbbEc7Aafe907D35</code></td>
+            <td><button class="copy" type="button" data-copy="0xf080C9113c0D2Ba28b1cF23adbbEc7Aafe907D35">Скопировать</button></td>
+          </tr>
+          <tr>
+            <th>Bitcoin</th>
+            <td>Bitcoin</td>
+            <td><code>bc1q6exu9tgl2d29z9t3eczksjj4e4jrqwnd7zt22l</code></td>
+            <td><button class="copy" type="button" data-copy="bc1q6exu9tgl2d29z9t3eczksjj4e4jrqwnd7zt22l">Скопировать</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="warning">Отправляйте только в указанной сети. Перевод в другой сети вернуть нельзя.</p>
+      <p class="warning">Без криптовалюты помочь тоже просто: поставьте <a href="https://github.com/romabmstu/korobka">звезду на GitHub</a> или <a href="https://github.com/romabmstu/korobka/issues/new/choose">сообщите об ошибке</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© 2026 romabmstu, <a href="https://github.com/romabmstu/korobka/blob/main/LICENSE">лицензия MIT</a></span>
+    <a href="https://github.com/romabmstu/korobka/issues">Сообщить об ошибке</a>
+    <a href="https://github.com/romabmstu/korobka/releases">Все версии</a>
+    <a href="https://romabmstu.github.io/polka/">Ещё одна моя программа: Polka</a>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Korobka: a Mac archiver that keeps file names readable on Windows</title>
+  <meta name="description" content="ZIP, 7Z and RAR for macOS. File names stay readable on Windows, and every password is tested after the archive is made. Free and open source.">
+  <meta property="og:title" content="Korobka: a Mac archiver that keeps file names readable on Windows">
+  <meta property="og:description" content="ZIP, 7Z and RAR for macOS. File names stay readable on Windows, and every password is tested after the archive is made. Free and open source.">
+  <meta property="og:image" content="https://romabmstu.github.io/korobka/assets/og-en.png">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="https://romabmstu.github.io/korobka/">
+  <link rel="alternate" hreflang="en" href="https://romabmstu.github.io/korobka/">
+  <link rel="alternate" hreflang="ru" href="https://romabmstu.github.io/korobka/ru/">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="preload" href="assets/fonts/golos-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" defer></script>
+</head>
+<body>
+  <div class="hero">
+    <header class="wrap top">
+      <a class="brand" href="./">Korobka</a>
+      <nav aria-label="Sections">
+        <a href="#security">Security</a>
+        <a href="#install">Install</a>
+        <a href="#support">Support</a>
+        <a href="https://github.com/romabmstu/korobka">GitHub</a>
+      </nav>
+      <a class="language" href="ru/" lang="ru" hreflang="ru">По-русски</a>
+    </header>
+
+    <div class="wrap">
+      <h1 aria-label="Zip on a Mac, open it on Windows"><span aria-hidden="true" data-name>Zip on a Mac,</span><span aria-hidden="true" data-name>open it</span><span aria-hidden="true" data-name>on Windows</span></h1>
+      <p class="lead">Korobka makes ZIP, 7Z and RAR archives in which the recipient sees file names instead of random symbols. Free and open source.</p>
+      <p class="actions">
+        <a class="download" href="https://github.com/romabmstu/korobka/releases/latest/download/Korobka.dmg">Download for macOS</a>
+        <a href="https://github.com/romabmstu/korobka">Source on GitHub</a>
+        <span class="about">macOS 14 or later, Apple silicon and Intel. <span data-version></span></span>
+      </p>
+
+      <section class="trip" aria-label="One archive on two computers">
+        <div class="choice" role="group" aria-labelledby="tool">
+          <span id="tool">Compressed with</span>
+          <span class="switch">
+            <button type="button" data-tool="finder" aria-pressed="false">Finder</button>
+            <button type="button" data-tool="korobka" aria-pressed="true">Korobka</button>
+          </span>
+        </div>
+        <div class="computers">
+          <div>
+            <h2>On your Mac</h2>
+            <div class="finder">
+              <header><i></i><i></i><i></i>July report</header>
+              <div class="rows">
+            <div class="row"><i data-icon="file"></i><b>Résumé Zoë.pdf</b></div>
+            <div class="row"><i data-icon="file"></i><b>Größe und Maße.xlsx</b></div>
+            <div class="row"><i data-icon="file"></i><b>Señal nº 5.docx</b></div>
+            <div class="row"><i data-icon="file"></i><b>Отчёт.docx</b></div>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h2>On the recipient’s PC</h2>
+            <div class="explorer">
+              <header>July report.zip<svg viewBox="0 0 132 40" aria-hidden="true"><path d="M17 20h10M61 15h10v10H61zM105 15l10 10M115 15l-10 10"/></svg></header>
+              <div class="rows">
+            <div class="row"><i data-icon="file"></i><b data-name>Résumé Zoë.pdf</b></div>
+            <div class="row"><i data-icon="file"></i><b data-name>Größe und Maße.xlsx</b></div>
+            <div class="row"><i data-icon="file"></i><b data-name>Señal nº 5.docx</b></div>
+            <div class="row"><i data-icon="file"></i><b data-name>Отчёт.docx</b></div>
+            <div class="row is-junk" data-junk hidden><i data-icon="folder"></i><b>__MACOSX</b></div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="explain">
+          <p data-about="finder" hidden>Finder writes names in Unicode but does not mark them as such. Explorer reads them in an old DOS encoding, CP437, and shows whatever comes out. The names above have just been broken in your browser the same way.</p>
+          <p data-about="korobka">Korobka sets the Unicode mark, stores “é” as one character instead of two and leaves out the __MACOSX folder. Your own files are not changed.</p>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <main>
+    <section class="wrap" id="window">
+      <h2>One window from files to a finished archive</h2>
+      <p class="text">On the left is what goes in; take out what you do not need. On the right are the name, format, password and folder. The mock-up below works: switch the password on and make an archive.</p>
+      <div class="stage">
+        <div class="app" id="app">
+          <img src="assets/window-en.png" width="840" height="580" alt="Korobka window with a list of files and the settings of a new archive">
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap beside">
+      <div>
+        <h2>From the right-click menu in Finder</h2>
+        <p class="text">Click the folder. Compressing and unpacking need no window, and the result appears next to the original.</p>
+        <p class="text">If the name is taken, you get “July report (2)”. Korobka never replaces existing files.</p>
+      </div>
+      <div class="desk" id="desk">
+        <div class="finder">
+          <header><i></i><i></i><i></i>Documents</header>
+          <div class="icons"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap beside">
+      <div>
+        <h2>The password is tested on the finished archive</h2>
+        <p class="text">After making an archive Korobka tries to open it without the password. If that works, the archive is deleted and you see an error.</p>
+        <p class="text">An empty folder has nothing to encrypt. The app says so before you send the archive.</p>
+      </div>
+      <table>
+        <thead>
+          <tr><th>Format</th><th>Opens with</th><th>Names without the password</th></tr>
+        </thead>
+        <tbody>
+            <tr><th>ZIP, strong encryption</th><td><span class="whole">7-Zip</span>, WinRAR</td><td>visible</td></tr>
+            <tr><th>ZIP, simple encryption</th><td>Explorer, <span class="whole">7-Zip</span>, WinRAR</td><td>visible, and the password can be cracked</td></tr>
+            <tr><th>7Z</th><td><span class="whole">7-Zip</span>, WinRAR</td><td>hidden</td></tr>
+            <tr><th>RAR</th><td>WinRAR, <span class="whole">7-Zip</span></td><td>hidden</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section class="wrap beside">
+      <h2>RAR without WinRAR installed</h2>
+      <div>
+        <p class="text">Korobka writes RAR 5 by itself, with passwords, hidden names and volumes. Files are stored without compression, because RAR’s method is proprietary. Photos, videos and Office documents are compressed already and lose next to nothing.</p>
+        <p class="text">If you have the <a href="https://www.rarlab.com/download.htm">rar</a> tool from the authors of the format, Korobka finds it and uses it to compress.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="security">
+      <h2>How it treats your files and passwords</h2>
+      <dl class="facts">
+        <div><dt>Network</dt><dd>Korobka makes no network requests. There is no account, no analytics and no telemetry.</dd></div>
+        <div><dt>Untrusted archives</dt><dd>Contents go to a separate private folder first. Paths and links that lead out of it are removed.</dd></div>
+        <div><dt>Downloaded files</dt><dd>The download mark passes from the archive to everything in it, so macOS checks apps and scripts before they run.</dd></div>
+        <div><dt>Passwords</dt><dd>Never saved to disk, and never in the list of processes, where other programs could see them.</dd></div>
+        <div><dt>Builds</dt><dd>Releases are built by GitHub from this very code. One command verifies where a file came from.</dd></div>
+      </dl>
+    </section>
+
+    <section class="wrap beside" id="install">
+      <h2>Install</h2>
+      <div>
+        <h3>With Homebrew</h3>
+        <div class="command"><code>brew tap romabmstu/korobka https://github.com/romabmstu/korobka && brew install --cask romabmstu/korobka/korobka</code><button class="copy" type="button" data-copy="brew tap romabmstu/korobka https://github.com/romabmstu/korobka && brew install --cask romabmstu/korobka/korobka">Copy</button></div>
+        <h3>Or by hand</h3>
+        <ol class="steps">
+            <li>Download <a href="https://github.com/romabmstu/korobka/releases/latest/download/Korobka.dmg">Korobka.dmg</a>, open it and drag Korobka to Applications.</li>
+            <li>Start the app. macOS blocks it, as expected.</li>
+            <li>Open System Settings, go to Privacy &amp; Security and click Open Anyway.</li>
+            <li>For the right-click menu, click the link at the bottom of the empty window and turn Korobka on.</li>
+        </ol>
+        <p>One command in Terminal replaces the second and third steps:</p>
+        <div class="command"><code>xattr -dr com.apple.quarantine /Applications/Korobka.app</code><button class="copy" type="button" data-copy="xattr -dr com.apple.quarantine /Applications/Korobka.app">Copy</button></div>
+        <p class="text">You confirm this once. Apple charges for notarizing apps, and this free project does not have it.</p>
+      </div>
+    </section>
+
+    <section class="wrap" id="support">
+      <h2>Support Korobka</h2>
+      <p class="text">The app is free and will stay free, without ads or paid versions. If it has been useful, you can send any amount.</p>
+      <table class="wallets">
+        <thead>
+          <tr><th>Currency</th><th>Network</th><th>Address</th><th><span class="visually-hidden">Copy</span></th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>USDT</th>
+            <td>Tron (TRC-20)</td>
+            <td><code>TNxyTAuSRBcLpCbfTURjDiJHdhFjQHwBnd</code></td>
+            <td><button class="copy" type="button" data-copy="TNxyTAuSRBcLpCbfTURjDiJHdhFjQHwBnd">Copy</button></td>
+          </tr>
+          <tr>
+            <th>USDT</th>
+            <td>Ethereum (ERC-20)</td>
+            <td><code>0xf080C9113c0D2Ba28b1cF23adbbEc7Aafe907D35</code></td>
+            <td><button class="copy" type="button" data-copy="0xf080C9113c0D2Ba28b1cF23adbbEc7Aafe907D35">Copy</button></td>
+          </tr>
+          <tr>
+            <th>Bitcoin</th>
+            <td>Bitcoin</td>
+            <td><code>bc1q6exu9tgl2d29z9t3eczksjj4e4jrqwnd7zt22l</code></td>
+            <td><button class="copy" type="button" data-copy="bc1q6exu9tgl2d29z9t3eczksjj4e4jrqwnd7zt22l">Copy</button></td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="warning">Use only the network shown. Coins sent on another network cannot be returned.</p>
+      <p class="warning">You can help without crypto too: leave a <a href="https://github.com/romabmstu/korobka">star on GitHub</a> or <a href="https://github.com/romabmstu/korobka/issues/new/choose">report a bug</a>.</p>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <span>© 2026 romabmstu, <a href="https://github.com/romabmstu/korobka/blob/main/LICENSE">MIT License</a></span>
+    <a href="https://github.com/romabmstu/korobka/issues">Report a bug</a>
+    <a href="https://github.com/romabmstu/korobka/releases">All versions</a>
+    <a href="https://romabmstu.github.io/polka/">My other app: Polka</a>
+  </footer>
+</body>
+</html>
